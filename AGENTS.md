@@ -9,14 +9,6 @@
 - Don't change production code just for tests, e.g., by turning a constant into a variable that tests override. Let the test take the real duration instead; a few extra seconds are fine.
 - Test only what the change needs; don't over-test.
 
-## Comments
-
-Comments are there to make the code easier to understand, so keep them short and few.
-
-- Doc comments are one or two lines on what the thing does. No examples, no edge-case details, nothing the code already says.
-- Short comments that help are welcome, e.g., a note on why a socket option is set, `return // connection closed`, or a one-line note on what a test case checks.
-- Shorten a long comment rather than deleting it; delete only comments that add nothing.
-
 ## Workflows
 
 - Order a workflow's top-level keys as in GitHub's workflow syntax docs: `name`, `run-name`, `on`, `permissions`, `env`, `defaults`, `concurrency`, `jobs`.
