@@ -4,11 +4,6 @@ on:
   schedule:
     - cron: "0 3 * * 0"
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: "Only list the images that would be deleted"
-        type: boolean
-        default: true
 
 permissions:
   packages: write
@@ -19,14 +14,11 @@ concurrency:
 
 jobs:
   ghcr:
-    name: GHCR
     runs-on: ubuntu-latest
     steps:
       - name: Delete untagged images
         uses: dataaxiom/ghcr-cleanup-action@v1
         with:
-          package: tun2socks
           delete-untagged: true
           older-than: 30 days
           validate: true
-          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
