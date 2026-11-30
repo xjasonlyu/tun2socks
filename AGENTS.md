@@ -3,6 +3,7 @@
 ## Workflows
 
 - Order a workflow's top-level keys as in GitHub's workflow syntax docs: `name`, `run-name`, `on`, `permissions`, `env`, `defaults`, `concurrency`, `jobs`.
+- Pin every action to a full commit SHA with its version in a comment, e.g., `actions/checkout@<sha> # v7.0.1`. Dependabot updates both.
 
 ## Git
 
