@@ -1,9 +1,9 @@
-name: Test
+name: CI
 
 on:
   push:
     branches:
-      - 'main'
+      - "main"
   pull_request:
 
 permissions:
@@ -14,34 +14,48 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  unit:
-    name: Unit Test
+  golangci-lint:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Check out code
         uses: actions/checkout@v7
 
-      - name: Setup Go
+      - name: Set up Go
         uses: actions/setup-go@v7
         with:
           check-latest: true
           go-version: stable
 
-      - name: Run unit test
-        run: |
-          go test ./...
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: latest
 
-  build:
-    name: Build Test
-    needs: unit
+  unit-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          check-latest: true
+          go-version: stable
+
+      - name: Run Go tests
+        run: go test ./...
+
+  build:
+    needs: unit-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Setup Go
+      - name: Set up Go
         uses: actions/setup-go@v7
         with:
           check-latest: true
@@ -50,7 +64,7 @@ jobs:
       - name: Run Go build
         run: make -j all
 
-      - name: Run docker build
+      - name: Build Docker image
         run: docker build -t tun2socks:build .
 
       - name: Save image tarball
@@ -63,8 +77,8 @@ jobs:
           path: tun2socks-build.tar
           retention-days: 1
 
-  e2e:
-    name: E2E Test (${{ matrix.protocol }})
+  e2e-test:
+    name: e2e-test (${{ matrix.protocol }})
     needs: build
     runs-on: ubuntu-latest
     strategy:
@@ -114,7 +128,7 @@ jobs:
       APP_TESTER: tester
       APP_TUN2SOCKS: tun2socks
     steps:
-      - name: Checkout code
+      - name: Check out code
         uses: actions/checkout@v7
 
       - name: Download image tarball
@@ -193,7 +207,7 @@ jobs:
 
       - name: Check readiness
         run: |
-          for i in $(seq 1 10); do
+          for _ in $(seq 1 10); do
             if curl -fsS --max-time 2 -o /dev/null "http://localhost:${RESTAPI_PORT}"; then
               exit 0
             fi
