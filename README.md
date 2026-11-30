@@ -1,7 +1,7 @@
 ![tun2socks](docs/logo.png)
 
 [![Go Build][1]](https://github.com/xjasonlyu/tun2socks/actions/workflows/docker.yml)
-[![Go Linter][2]](https://github.com/xjasonlyu/tun2socks/actions/workflows/linter.yml)
+[![CI][2]](https://github.com/xjasonlyu/tun2socks/actions/workflows/ci.yml)
 [![Go Version][3]](https://github.com/xjasonlyu/tun2socks/blob/main/go.mod)
 [![Maintainability][4]](https://qlty.sh/gh/xjasonlyu/projects/tun2socks)
 [![GitHub License][5]](https://github.com/xjasonlyu/tun2socks/blob/main/LICENSE)
@@ -59,7 +59,7 @@ Welcome and feel free to ask any questions at [Discussions](https://github.com/x
 
 [1]: https://img.shields.io/github/actions/workflow/status/xjasonlyu/tun2socks/docker.yml?branch=main&logo=github
 
-[2]: https://img.shields.io/github/actions/workflow/status/xjasonlyu/tun2socks/linter.yml?branch=main&logo=githubactions&label=golangci-lint
+[2]: https://img.shields.io/github/actions/workflow/status/xjasonlyu/tun2socks/ci.yml?branch=main&logo=githubactions&label=CI
 
 [3]: https://img.shields.io/github/go-mod/go-version/xjasonlyu/tun2socks?logo=go
 
