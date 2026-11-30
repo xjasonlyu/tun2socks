@@ -19,6 +19,36 @@ use_iptables_legacy() {
   done
 }
 
+has_legacy_rules() {
+  # any table listed here means legacy rules are already in use
+  for f in /proc/net/ip_tables_names /proc/net/ip6_tables_names; do
+    if [ -r "$f" ] && [ -n "$(cat "$f")" ]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+setup_iptables() {
+  case "$IPTABLES_LEGACY" in
+    1 | [Tt][Rr][Uu][Ee])
+      use_iptables_legacy
+      ;;
+    0 | [Ff][Aa][Ll][Ss][Ee]) ;;
+    *)
+      # auto: switch to legacy if legacy rules already exist,
+      # or if nftables fails (e.g. older kernels) but legacy works
+      if has_legacy_rules; then
+        use_iptables_legacy
+      elif ! iptables -nL >/dev/null 2>&1 &&
+        iptables-legacy -nL >/dev/null 2>&1; then
+        use_iptables_legacy
+      fi
+      ;;
+  esac
+  iptables -V
+}
+
 create_tun() {
   # create tun device
   ip tuntap add mode tun dev "$TUN"
@@ -58,9 +88,7 @@ config_route() {
 }
 
 run() {
-  case "$IPTABLES_LEGACY" in
-    1 | [Tt][Rr][Uu][Ee]) use_iptables_legacy ;;
-  esac
+  setup_iptables
 
   create_tun
   create_table
