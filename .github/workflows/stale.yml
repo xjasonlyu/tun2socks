@@ -1,13 +1,13 @@
 name: Mark stale issues and pull requests
 
+on:
+  schedule:
+    - cron: "0 10 * * *"
+
 permissions:
   actions: write
   issues: write
   pull-requests: write
-
-on:
-  schedule:
-    - cron: "0 10 * * *"
 
 jobs:
   stale:
