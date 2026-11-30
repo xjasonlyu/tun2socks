@@ -23,7 +23,7 @@ jobs:
             Remove stale label or comment or this will be closed in 7 days.
           stale-issue-label: 'stale'
           stale-pr-label: 'stale'
-          exempt-issue-labels: 'question,bug,enhancement,help wanted'
-          exempt-pr-labels: 'pending,WIP,help wanted'
+          exempt-issue-labels: 'bug,enhancement,help wanted'
+          exempt-pr-labels: 'pending'
           days-before-stale: 60
           days-before-close: 7
