@@ -1,14 +1,5 @@
 # AGENTS.md
 
-## Code
-
-- Put platform-specific code in files named by `GOOS` or a build constraint, e.g., `dialer/sockopt_linux.go`, `core/device/fdbased/fd_unix.go`, with a `_others.go` fallback (`//go:build !unix && !windows`) when other platforms need a stub.
-- After changing platform-specific code, run `make lint`, which runs `golangci-lint` for darwin, windows, linux, freebsd and openbsd. A plain `golangci-lint run` only checks the host platform.
-- Before hand-writing a generic helper, look for one in `buffer/` and `internal/`, e.g., `buffer.Get`/`buffer.Put` for byte buffers or `pool.New` for a typed `sync.Pool`, and use it.
-- Write a value used in only one place, e.g., a timeout, inline: `context.WithTimeout(ctx, 5*time.Second)`. Name it as a constant only when it is reused.
-- Don't change production code just for tests, e.g., by turning a constant into a variable that tests override. Let the test take the real duration instead; a few extra seconds are fine.
-- Test only what the change needs; don't over-test.
-
 ## Workflows
 
 - Order a workflow's top-level keys as in GitHub's workflow syntax docs: `name`, `run-name`, `on`, `permissions`, `env`, `defaults`, `concurrency`, `jobs`.
