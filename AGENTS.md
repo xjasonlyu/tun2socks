@@ -10,7 +10,7 @@
 
 ### Commits
 
-- Title commits and PRs `Type(scope): summary`, e.g., `Fix(stack): respond to ICMPv4 echo messages`. Types are `Build`, `CI`, `Chore`, `Docs`, `Feature`, `Fix`, `Perf`, `Refactor`, and `Revert`. The scope is the area changed, e.g., `proxy/ssh` or `engine`, and may be dropped for repo-wide changes. Wrap code and protocol names in backticks.
+- Title commits and PRs `Type(scope): summary`, e.g., `Fix(stack): respond to ICMPv4 echo messages`. Types are `Build`, `CI`, `Chore`, `Docs`, `Feature`, `Fix`, `Perf`, `Refactor`, `Revert`, `Style`, and `Test`. The scope is the area changed, e.g., `proxy/ssh` or `engine`, and may be dropped for repo-wide changes. Wrap code and protocol names in backticks.
 - Keep commit and PR titles within about 50 characters. This is a guideline, not a hard limit, but follow it when you can.
 
 ### Pull requests
