@@ -31,7 +31,7 @@ jobs:
         with:
           version: latest
 
-  go-test:
+  unit-test:
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
@@ -47,7 +47,7 @@ jobs:
         run: go test ./...
 
   build:
-    needs: go-test
+    needs: unit-test
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
@@ -77,8 +77,8 @@ jobs:
           path: tun2socks-build.tar
           retention-days: 1
 
-  e2e:
-    name: e2e (${{ matrix.protocol }})
+  e2e-test:
+    name: e2e-test (${{ matrix.protocol }})
     needs: build
     runs-on: ubuntu-latest
     strategy:
