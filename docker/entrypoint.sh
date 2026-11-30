@@ -58,9 +58,9 @@ config_route() {
 }
 
 run() {
-  if [ "$IPTABLES_LEGACY" = 1 ]; then
-    use_iptables_legacy
-  fi
+  case "$IPTABLES_LEGACY" in
+    1 | [Tt][Rr][Uu][Ee]) use_iptables_legacy ;;
+  esac
 
   create_tun
   create_table
