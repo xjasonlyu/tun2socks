@@ -1,7 +1,7 @@
 name: Mark stale issues and pull requests
 
 permissions:
-  contents: write
+  actions: write
   issues: write
   pull-requests: write
 
