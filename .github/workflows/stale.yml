@@ -15,7 +15,14 @@ jobs:
     steps:
       - uses: actions/stale@v11
         with:
-          stale-issue-message: 'This issue is stale because it has been open 60 days with no activity. Remove stale label or comment or this will be closed in 7 days'
+          stale-issue-message: >-
+            This issue is stale because it has been open 60 days with no activity.
+            Remove stale label or comment or this will be closed in 7 days.
+          stale-pr-message: >-
+            This pull request is stale because it has been open 60 days with no activity.
+            Remove stale label or comment or this will be closed in 7 days.
+          stale-issue-label: 'stale'
+          stale-pr-label: 'stale'
           exempt-issue-labels: 'question,bug,enhancement,help wanted'
           exempt-pr-labels: 'pending,WIP,help wanted'
           days-before-stale: 60
