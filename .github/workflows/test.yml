@@ -22,7 +22,7 @@ jobs:
         uses: actions/setup-go@v7
         with:
           check-latest: true
-          go-version-file: 'go.mod'
+          go-version: stable
 
       - name: Run unit test
         run: |
@@ -42,7 +42,7 @@ jobs:
         uses: actions/setup-go@v7
         with:
           check-latest: true
-          go-version-file: 'go.mod'
+          go-version: stable
 
       - name: Run Go build
         run: make -j all

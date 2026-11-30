@@ -23,7 +23,7 @@ jobs:
         uses: actions/setup-go@v7
         with:
           check-latest: true
-          go-version-file: 'go.mod'
+          go-version: stable
 
       - name: Set prerelease flag
         if: startsWith(github.ref, 'refs/tags/')
