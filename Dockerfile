@@ -16,7 +16,7 @@ FROM alpine:latest
 COPY docker/entrypoint.sh /entrypoint.sh
 COPY --from=builder /src/build/tun2socks /usr/bin/tun2socks
 
-RUN apk add --update --no-cache iptables iproute2 tzdata \
+RUN apk add --update --no-cache iptables iptables-legacy iproute2 tzdata \
     && chmod +x /entrypoint.sh
 
 ENV TUN=tun0
@@ -33,5 +33,6 @@ ENV MULTICAST_GROUPS=
 ENV EXTRA_COMMANDS=
 ENV TUN_INCLUDED_ROUTES=
 ENV TUN_EXCLUDED_ROUTES=
+ENV IPTABLES_LEGACY=
 
 ENTRYPOINT ["/entrypoint.sh"]

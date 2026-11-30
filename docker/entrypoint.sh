@@ -9,6 +9,16 @@ TABLE="${TABLE:-0x22b}"
 FWMARK="${FWMARK:-0x22b}"
 CLONE_MAIN="${CLONE_MAIN:-1}"
 
+use_iptables_legacy() {
+  # point iptables commands to the legacy backend,
+  # for older kernels without nftables support
+  for cmd in iptables ip6tables; do
+    for suffix in "" -save -restore; do
+      ln -sf "$cmd-legacy$suffix" "/usr/sbin/$cmd$suffix"
+    done
+  done
+}
+
 create_tun() {
   # create tun device
   ip tuntap add mode tun dev "$TUN"
@@ -48,6 +58,10 @@ config_route() {
 }
 
 run() {
+  if [ "$IPTABLES_LEGACY" = 1 ]; then
+    use_iptables_legacy
+  fi
+
   create_tun
   create_table
   config_route
