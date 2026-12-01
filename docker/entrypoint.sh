@@ -54,7 +54,7 @@ run() {
 
   if [ "$IPTABLES_LEGACY" = 1 ]; then
     # switch to legacy iptables
-    export PATH="/usr/lib/iptables-legacy:$PATH"
+    export PATH="/usr/local/sbin/.iptables-legacy:$PATH"
   fi
 
   # execute extra commands

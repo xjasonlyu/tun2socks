@@ -16,15 +16,27 @@ FROM alpine:latest
 COPY docker/entrypoint.sh /entrypoint.sh
 COPY --from=builder /src/build/tun2socks /usr/bin/tun2socks
 
-RUN apk add --update --no-cache iptables iptables-legacy iproute2 tzdata \
-    && mkdir -p /usr/lib/iptables-legacy \
-    && for cmd in iptables ip6tables; do \
-         for suffix in "" -save -restore; do \
-           ln -s "$(command -v "$cmd-legacy$suffix")" "/usr/lib/iptables-legacy/$cmd$suffix" || exit 1; \
-         done; \
-       done \
-    && PATH="/usr/lib/iptables-legacy:$PATH" iptables -V | grep -q legacy \
+RUN apk add --update --no-cache iptables iproute2 tzdata \
     && chmod +x /entrypoint.sh
+
+# set up a symlink farm to switch to legacy iptables via PATH
+RUN set -eux; \
+    apk add --no-cache iptables-legacy; \
+    mkdir -p /usr/local/sbin/.iptables-legacy; \
+    for f in \
+        iptables \
+        iptables-save \
+        iptables-restore \
+        ip6tables \
+        ip6tables-save \
+        ip6tables-restore \
+    ; do \
+        b="$(command -v "${f/tables/tables-legacy}")"; \
+        "$b" --version; \
+        ln -svT "$b" "/usr/local/sbin/.iptables-legacy/$f"; \
+    done; \
+    export PATH="/usr/local/sbin/.iptables-legacy:$PATH"; \
+    iptables --version | grep legacy
 
 ENV TUN=tun0
 ENV ADDR=198.18.0.1/15
