@@ -52,6 +52,11 @@ run() {
   create_table
   config_route
 
+  if [ "$IPTABLES_LEGACY" = 1 ]; then
+    # switch to legacy iptables
+    export PATH="/usr/local/sbin/.iptables-legacy:$PATH"
+  fi
+
   # execute extra commands
   if [ -n "$EXTRA_COMMANDS" ]; then
     sh -c "$EXTRA_COMMANDS"
