@@ -17,6 +17,13 @@ COPY docker/entrypoint.sh /entrypoint.sh
 COPY --from=builder /src/build/tun2socks /usr/bin/tun2socks
 
 RUN apk add --update --no-cache iptables iptables-legacy iproute2 tzdata \
+    && mkdir -p /usr/lib/iptables-legacy \
+    && for cmd in iptables ip6tables; do \
+         for suffix in "" -save -restore; do \
+           ln -s "$(command -v "$cmd-legacy$suffix")" "/usr/lib/iptables-legacy/$cmd$suffix" || exit 1; \
+         done; \
+       done \
+    && PATH="/usr/lib/iptables-legacy:$PATH" iptables -V | grep -q legacy \
     && chmod +x /entrypoint.sh
 
 ENV TUN=tun0

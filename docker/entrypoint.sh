@@ -9,15 +9,6 @@ TABLE="${TABLE:-0x22b}"
 FWMARK="${FWMARK:-0x22b}"
 CLONE_MAIN="${CLONE_MAIN:-1}"
 
-use_iptables_legacy() {
-  # switch to legacy iptables
-  for cmd in iptables ip6tables; do
-    for suffix in "" -save -restore; do
-      ln -sf "$cmd-legacy$suffix" "/usr/sbin/$cmd$suffix"
-    done
-  done
-}
-
 create_tun() {
   # create tun device
   ip tuntap add mode tun dev "$TUN"
@@ -62,7 +53,8 @@ run() {
   config_route
 
   if [ "$IPTABLES_LEGACY" = 1 ]; then
-    use_iptables_legacy
+    # switch to legacy iptables
+    export PATH="/usr/lib/iptables-legacy:$PATH"
   fi
 
   # execute extra commands
