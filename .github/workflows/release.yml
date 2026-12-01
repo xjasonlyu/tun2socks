@@ -1,23 +1,70 @@
-name: Publish Go Releases
+name: Release
 
 on:
   push:
     tags:
-      - '*'
+      - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Release
+  version:
     runs-on: ubuntu-latest
+    outputs:
+      prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
-      - name: Checkout code
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check version
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::${TAG} is not a vX.Y.Z tag"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "::error::${TAG} (${GITHUB_SHA}) is not on main"
+            exit 1
+          fi
+
+          if [[ "${TAG}" == *-* ]]; then
+            echo "prerelease=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "prerelease=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+          latest="$(git describe --tags --abbrev=0 --match "v*" "${GITHUB_SHA}^" 2>/dev/null || true)"
+          {
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| Version | ${latest:-none} → ${TAG} |"
+            echo "| Commit | ${GITHUB_SHA} |"
+            echo
+            echo "### Changes"
+            echo
+            git log --reverse --format="- %s" "${latest:+${latest}..}${GITHUB_SHA}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+  release:
+    needs: version
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -28,25 +75,29 @@ jobs:
           check-latest: true
           go-version: stable
 
-      - name: Set prerelease flag
-        if: startsWith(github.ref, 'refs/tags/')
-        id: pre
-        run: |
-          TAG="$GITHUB_REF_NAME"
-          if [[ "$TAG" =~ -(beta|alpha|rc) ]]; then
-            echo "is_prerelease=true" >> $GITHUB_OUTPUT
-          else
-            echo "is_prerelease=false" >> $GITHUB_OUTPUT
-          fi
-
       - name: Build
-        if: startsWith(github.ref, 'refs/tags/')
-        run: make -j releases
+        run: make -j"$(nproc)" releases BUILD_VERSION="${TAG}"
 
-      - name: Upload Releases
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Generate release notes
+        id: notes
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
+          args: --current
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Upload release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          body_path: ${{ steps.notes.outputs.changelog }}
+          prerelease: ${{ needs.version.outputs.prerelease }}
           files: build/*
-          draft: true
-          prerelease: ${{ steps.pre.outputs.is_prerelease }}
+
+  docker:
+    needs: release
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    secrets: inherit
