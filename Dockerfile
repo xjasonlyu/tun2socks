@@ -16,11 +16,7 @@ FROM alpine:latest
 COPY --chmod=755 docker/entrypoint.sh /entrypoint.sh
 COPY --from=builder /src/build/tun2socks /usr/bin/tun2socks
 
-RUN apk add --no-cache \
-        iproute2 \
-        iptables \
-        tzdata \
-    ;
+RUN apk add --no-cache iptables iproute2 tzdata
 
 # set up a symlink farm to switch to legacy iptables via PATH
 RUN set -eux; \
