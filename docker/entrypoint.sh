@@ -10,8 +10,7 @@ FWMARK="${FWMARK:-0x22b}"
 CLONE_MAIN="${CLONE_MAIN:-1}"
 
 use_iptables_legacy() {
-  # point iptables commands to the legacy backend,
-  # for older kernels without nftables support
+  # switch to legacy iptables
   for cmd in iptables ip6tables; do
     for suffix in "" -save -restore; do
       ln -sf "$cmd-legacy$suffix" "/usr/sbin/$cmd$suffix"
