@@ -17,7 +17,11 @@ COPY docker/entrypoint.sh /entrypoint.sh
 COPY --from=builder /src/build/tun2socks /usr/bin/tun2socks
 
 RUN set -eux; \
-    apk add --no-cache iptables iproute2 tzdata; \
+    apk add --no-cache \
+        iproute2 \
+        iptables \
+        tzdata \
+    ; \
     chmod +x /entrypoint.sh
 
 # set up a symlink farm to switch to legacy iptables via PATH
