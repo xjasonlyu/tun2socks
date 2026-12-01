@@ -9,7 +9,12 @@ TABLE="${TABLE:-0x22b}"
 FWMARK="${FWMARK:-0x22b}"
 CLONE_MAIN="${CLONE_MAIN:-1}"
 
-use_iptables_legacy() {
+setup_iptables() {
+  case "$IPTABLES_LEGACY" in
+    1 | true | TRUE | True) ;;
+    *) return ;;
+  esac
+
   # point iptables commands to the legacy backend,
   # for older kernels without nftables support
   for cmd in iptables ip6tables; do
@@ -58,10 +63,7 @@ config_route() {
 }
 
 run() {
-  case "$IPTABLES_LEGACY" in
-    1 | [Tt][Rr][Uu][Ee]) use_iptables_legacy ;;
-  esac
-
+  setup_iptables
   create_tun
   create_table
   config_route
