@@ -1,6 +1,6 @@
 FROM --platform=$BUILDPLATFORM golang:alpine AS builder
 
-RUN apk add --update --no-cache make git
+RUN apk add --no-cache make git
 
 WORKDIR /src
 COPY . /src
@@ -16,8 +16,9 @@ FROM alpine:latest
 COPY docker/entrypoint.sh /entrypoint.sh
 COPY --from=builder /src/build/tun2socks /usr/bin/tun2socks
 
-RUN apk add --update --no-cache iptables iproute2 tzdata \
-    && chmod +x /entrypoint.sh
+RUN set -eux; \
+    apk add --no-cache iptables iproute2 tzdata; \
+    chmod +x /entrypoint.sh
 
 # set up a symlink farm to switch to legacy iptables via PATH
 RUN set -eux; \
