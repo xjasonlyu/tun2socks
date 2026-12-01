@@ -1,6 +1,6 @@
 .github/
 .gitignore
-.golangci.yaml
+.golangci.yml
 
 # Other
 docs/
