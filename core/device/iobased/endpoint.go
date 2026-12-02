@@ -5,15 +5,19 @@ package iobased
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"sync"
+	"sync/atomic"
 	"syscall"
 
 	"gvisor.dev/gvisor/pkg/buffer"
-	"gvisor.dev/gvisor/pkg/tcpip"
 	"gvisor.dev/gvisor/pkg/tcpip/header"
 	"gvisor.dev/gvisor/pkg/tcpip/link/channel"
 	"gvisor.dev/gvisor/pkg/tcpip/stack"
+
+	"github.com/xjasonlyu/tun2socks/v2/core/device"
+	"github.com/xjasonlyu/tun2socks/v2/log"
 )
 
 const (
@@ -25,6 +29,7 @@ const (
 // Endpoint implements the interface of stack.LinkEndpoint from io.ReadWriter.
 type Endpoint struct {
 	*channel.Endpoint
+	device.ErrorSource
 
 	// rw is the io.ReadWriter for reading and writing packets.
 	rw io.ReadWriter
@@ -40,6 +45,10 @@ type Endpoint struct {
 
 	// wg keeps track of running goroutines.
 	wg sync.WaitGroup
+
+	// writeErrored reports whether a write failure has been logged already.
+	// A broken device fails every write, so only the first one is reported.
+	writeErrored atomic.Bool
 }
 
 // New returns stack.LinkEndpoint(.*Endpoint) and error.
@@ -86,6 +95,12 @@ func (e *Endpoint) Wait() {
 	e.wg.Wait()
 }
 
+// Close implements stack.LinkEndpoint.
+func (e *Endpoint) Close() {
+	e.MarkClosed()
+	e.Endpoint.Close()
+}
+
 // dispatchLoop dispatches packets to upper layer.
 func (e *Endpoint) dispatchLoop(cancel context.CancelFunc) {
 	// Call cancel() to ensure (*Endpoint).outboundLoop(context.Context) exits
@@ -99,6 +114,7 @@ func (e *Endpoint) dispatchLoop(cancel context.CancelFunc) {
 
 		n, err := e.rw.Read(data)
 		if err != nil {
+			e.Report(fmt.Errorf("read: %w", err))
 			break
 		}
 
@@ -132,12 +148,20 @@ func (e *Endpoint) outboundLoop(ctx context.Context) {
 		if pkt == nil {
 			break
 		}
-		e.writePacket(pkt)
+		if err := e.writePacket(pkt); err != nil {
+			// A broken device fails every write; report the first failure of
+			// each episode only.
+			if e.writeErrored.CompareAndSwap(false, true) {
+				log.Warnf("[DEVICE] %v (reported once until the next successful write)", err)
+			}
+			continue
+		}
+		e.writeErrored.Store(false)
 	}
 }
 
 // writePacket writes outbound packets to the io.Writer.
-func (e *Endpoint) writePacket(pkt *stack.PacketBuffer) tcpip.Error {
+func (e *Endpoint) writePacket(pkt *stack.PacketBuffer) error {
 	defer pkt.DecRef()
 
 	buf := pkt.ToBuffer()
@@ -159,7 +183,7 @@ func (e *Endpoint) writePacket(pkt *stack.PacketBuffer) tcpip.Error {
 	}
 
 	if _, err := e.rw.Write(buf.Flatten()); err != nil {
-		return &tcpip.ErrInvalidEndpointState{}
+		return fmt.Errorf("write: %w", err)
 	}
 	return nil
 }
