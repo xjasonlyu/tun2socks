@@ -2,6 +2,7 @@ package iobased
 
 import (
 	"bytes"
+	"errors"
 	"syscall"
 	"testing"
 
@@ -81,5 +82,34 @@ func TestWritePacketNoHeaderWithoutOffset(t *testing.T) {
 
 	if got := w.Bytes(); !bytes.Equal(got, packet) {
 		t.Errorf("written bytes = %x, want %x", got, packet)
+	}
+}
+
+// writeFailRW is a device whose writes always fail.
+type writeFailRW struct {
+	err error
+}
+
+func (r writeFailRW) Read([]byte) (int, error)  { return 0, nil }
+func (r writeFailRW) Write([]byte) (int, error) { return 0, r.err }
+
+func TestWritePacketKeepsErrorCause(t *testing.T) {
+	cause := errors.New("device gone")
+	ep, err := New(writeFailRW{err: cause}, 1500, 0)
+	if err != nil {
+		t.Fatalf("New() error = %v", err)
+	}
+
+	pkt := stack.NewPacketBuffer(stack.PacketBufferOptions{
+		Payload: buffer.MakeWithData([]byte{0x45, 0x00, 0x00, 0x14}),
+	})
+	pkt.NetworkProtocolNumber = header.IPv4ProtocolNumber
+
+	err = ep.writePacket(pkt)
+	if err == nil {
+		t.Fatal("writePacket() error = nil, want the write failure")
+	}
+	if !errors.Is(err, cause) {
+		t.Errorf("writePacket() error = %v, want it to wrap %v", err, cause)
 	}
 }
