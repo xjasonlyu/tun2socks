@@ -11,4 +11,7 @@ func (t *TUN) Type() string {
 	return Driver
 }
 
-var _ device.Device = (*TUN)(nil)
+var (
+	_ device.Device             = (*TUN)(nil)
+	_ device.ErrorHandlerSetter = (*TUN)(nil)
+)

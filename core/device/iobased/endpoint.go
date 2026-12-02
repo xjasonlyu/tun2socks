@@ -16,6 +16,7 @@ import (
 	"gvisor.dev/gvisor/pkg/tcpip/link/channel"
 	"gvisor.dev/gvisor/pkg/tcpip/stack"
 
+	"github.com/xjasonlyu/tun2socks/v2/core/device"
 	"github.com/xjasonlyu/tun2socks/v2/log"
 )
 
@@ -28,6 +29,7 @@ const (
 // Endpoint implements the interface of stack.LinkEndpoint from io.ReadWriter.
 type Endpoint struct {
 	*channel.Endpoint
+	device.ErrorSource
 
 	// rw is the io.ReadWriter for reading and writing packets.
 	rw io.ReadWriter
@@ -47,10 +49,6 @@ type Endpoint struct {
 	// writeErrored reports whether a write failure has been logged already.
 	// A broken device fails every write, so only the first one is reported.
 	writeErrored atomic.Bool
-
-	// closed is set by Close, so that read errors caused by closing the device
-	// are not reported as failures.
-	closed atomic.Bool
 }
 
 // New returns stack.LinkEndpoint(.*Endpoint) and error.
@@ -99,7 +97,7 @@ func (e *Endpoint) Wait() {
 
 // Close implements stack.LinkEndpoint.
 func (e *Endpoint) Close() {
-	e.closed.Store(true)
+	e.MarkClosed()
 	e.Endpoint.Close()
 }
 
@@ -116,10 +114,7 @@ func (e *Endpoint) dispatchLoop(cancel context.CancelFunc) {
 
 		n, err := e.rw.Read(data)
 		if err != nil {
-			// Closing the device on purpose is not a failure.
-			if !e.closed.Load() {
-				log.Errorf("[DEVICE] read: %v", err)
-			}
+			e.Report(fmt.Errorf("read: %w", err))
 			break
 		}
 
@@ -157,7 +152,7 @@ func (e *Endpoint) outboundLoop(ctx context.Context) {
 			// A broken device fails every write; report the first failure of
 			// each episode only.
 			if e.writeErrored.CompareAndSwap(false, true) {
-				log.Warnf("[DEVICE] %v (further write errors are suppressed)", err)
+				log.Warnf("[DEVICE] %v (reported once until the next successful write)", err)
 			}
 			continue
 		}

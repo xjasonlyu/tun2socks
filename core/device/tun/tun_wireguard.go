@@ -90,6 +90,8 @@ func (t *TUN) Name() string {
 }
 
 func (t *TUN) Close() {
-	defer t.Endpoint.Close()
+	// Stop the endpoint first, so that the read error caused by closing the
+	// device below is recognized as our own doing and not reported.
+	t.Endpoint.Close()
 	_ = t.nt.Close()
 }
