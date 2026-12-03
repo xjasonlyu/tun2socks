@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     tags:
-      - "v*"
+      - "*"
 
 permissions:
   contents: read
@@ -23,37 +23,51 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Install semver
+        run: npm install --no-save semver
+
       - name: Check version
         id: version
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::${TAG} is not a vX.Y.Z tag"
-            exit 1
-          fi
-          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
-            echo "::error::${TAG} (${GITHUB_SHA}) is not on main"
-            exit 1
-          fi
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const semver = require('semver');
+            const tag = context.ref.replace(/^refs\/tags\//, '');
+            const { sha } = context;
+            const git = async (...args) => (await exec.getExecOutput('git', args, { silent: true })).stdout.trim();
+            const isAncestor = async (a, b) =>
+              (await exec.exec('git', ['merge-base', '--is-ancestor', a, b], { ignoreReturnCode: true, silent: true }))
+              === 0;
 
-          if [[ "${TAG}" == *-* ]]; then
-            echo "prerelease=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "prerelease=false" >> "${GITHUB_OUTPUT}"
-          fi
+            if (!tag.startsWith('v') || !semver.valid(tag)) {
+              return core.setFailed(`${tag} is not a vX.Y.Z tag`);
+            }
+            if (!(await isAncestor(sha, 'origin/main'))) {
+              return core.setFailed(`${tag} is not on main`);
+            }
 
-          latest="$(git describe --tags --abbrev=0 --match "v*" "${GITHUB_SHA}^" 2>/dev/null || true)"
-          {
-            echo "| | |"
-            echo "| --- | --- |"
-            echo "| Version | ${latest:-none} → ${TAG} |"
-            echo "| Commit | ${GITHUB_SHA} |"
-            echo
-            echo "### Changes"
-            echo
-            git log --reverse --format="- %s" "${latest:+${latest}..}${GITHUB_SHA}"
-          } >> "${GITHUB_STEP_SUMMARY}"
+            const tags = (await git('tag', '--list', 'v*')).split('\n').filter((t) => t !== tag && semver.valid(t));
+            const latest = semver.maxSatisfying(tags, '*', { includePrerelease: true });
+            if (latest && !semver.gt(tag, latest)) {
+              return core.setFailed(`${tag} is not newer than ${latest}`);
+            }
+            if (latest && !(await isAncestor(latest, sha))) {
+              return core.setFailed(`${tag} does not come after ${latest}`);
+            }
+            const log = await git('log', '--reverse', '--format=%s', latest ? `${latest}..${sha}` : sha);
+            if (!log) {
+              return core.setFailed(`${tag} has no new commits after ${latest}`);
+            }
+
+            core.setOutput('prerelease', semver.prerelease(tag) !== null);
+            await core.summary
+              .addTable([
+                ['Version', `${latest ?? 'none'} → ${tag}`],
+                ['Commit', sha],
+              ])
+              .addHeading('Changes', 3)
+              .addList(log.split('\n'))
+              .write();
 
   release:
     needs: version
