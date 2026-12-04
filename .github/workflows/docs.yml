@@ -4,13 +4,11 @@ on:
   push:
     branches:
       - "main"
-    paths:
+    paths: &paths
       - "docs/**"
       - ".github/workflows/docs.yml"
   pull_request:
-    paths:
-      - "docs/**"
-      - ".github/workflows/docs.yml"
+    paths: *paths
   workflow_dispatch:
 
 permissions:
@@ -24,7 +22,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HUGO_VERSION: "0.171.0"
       DEPLOY: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     defaults:
       run:
@@ -45,7 +42,7 @@ jobs:
       - name: Set up Hugo
         uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
         with:
-          hugo-version: ${{ env.HUGO_VERSION }}
+          hugo-version: "latest"
           extended: true
 
       - name: Set up Pages
