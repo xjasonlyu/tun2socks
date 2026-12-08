@@ -19,8 +19,6 @@ Download the binary for your platform from [GitHub Releases](https://github.com/
   {{< /tab >}}
 {{< /tabs >}}
 
-Builds with a `-v3` suffix, e.g. `tun2socks-linux-amd64-v3`, are optimized for newer x86-64 CPUs that support the x86-64-v3 level, such as those with AVX2.
-
 {{< callout type="info" >}}
 Creating a TUN device needs root privileges on Linux, macOS and BSD, and administrator privileges on Windows.
 {{< /callout >}}
