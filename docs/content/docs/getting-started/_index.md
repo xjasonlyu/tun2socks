@@ -10,5 +10,5 @@ Install tun2socks, then follow the example for your platform.
 {{< cards >}}
   {{< card link="install" title="Installation" icon="download" >}}
   {{< card link="examples" title="Examples" icon="terminal" >}}
-  {{< card link="docker-compose" title="Docker Compose" icon="cube" >}}
+  {{< card link="docker" title="Docker" icon="cube" >}}
 {{< /cards >}}

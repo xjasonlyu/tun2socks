@@ -3,7 +3,15 @@ title: Load TUN Module
 weight: 3
 ---
 
-Some Linux distributions need the TUN device (`/dev/net/tun`) to be loaded manually. Use the following script:
+tun2socks needs the TUN device `/dev/net/tun`. Most Linux distributions provide it, but some systems, such as minimal or embedded ones, need it loaded manually.
+
+First, try loading the kernel module:
+
+```sh
+modprobe tun
+```
+
+If `modprobe` isn't available, or `/dev/net/tun` still doesn't exist, use the following script. Adjust the path to `tun.ko` for your system:
 
 ```sh
 #!/bin/sh

@@ -1,9 +1,9 @@
 ---
 title: Proxy Models
-weight: 1
+weight: 2
 ---
 
-Specify the proxy with `--proxy [protocol://]host[:port]`. If the protocol is omitted, `socks5` is used.
+Specify the proxy with `--proxy [protocol://]host[:port]`. If the protocol is omitted, `socks5` is used. Values in angle brackets, like `<username>`, are optional.
 
 ## HTTP
 
@@ -12,8 +12,10 @@ The HTTP proxy server must support the **CONNECT** method.
 {{< /callout >}}
 
 ```sh
---proxy http://server_host:port
+--proxy http://<username>:<password>@server_host:port
 ```
+
+The username and password are optional, and are sent with basic authentication.
 
 ## SOCKS4
 
@@ -44,16 +46,27 @@ Connecting over UDS is not part of the standard SOCKS5 protocol and requires ser
 ## Shadowsocks
 
 ```sh
---proxy ss://method:password@server_host:port/<?obfs=http;obfs-host=xxx>
+--proxy ss://method:password@server_host:port
 ```
 
-Or in the [SIP002](https://shadowsocks.org/doc/sip002.html) URI scheme:
+Or with the user info encoded in Base64, as in the [SIP002](https://shadowsocks.org/doc/sip002.html) URI scheme:
 
 ```sh
---proxy ss://base64_encode(method:password)@server_host:port/<?obfs=http;obfs-host=xxx>
+--proxy ss://base64_encode(method:password)@server_host:port
 ```
 
 Leave the method and password empty to use the `none` cipher.
+
+### simple-obfs
+
+To connect through [simple-obfs](https://github.com/shadowsocks/simple-obfs), add the `obfs` and `obfs-host` options, separated by `;`:
+
+```sh
+--proxy "ss://method:password@server_host:port/?obfs=http;obfs-host=example.com"
+```
+
+- `obfs`: `http` or `tls`.
+- `obfs-host`: the host name used to disguise the traffic.
 
 ## SSH
 
@@ -61,7 +74,7 @@ Leave the method and password empty to use the `none` cipher.
 --proxy ssh://user:pass@server_host:port
 ```
 
-Or with a private key:
+Or with a private key. Quote the URL in your shell, since it contains `&`:
 
 ```sh
 --proxy "ssh://server_host:port?privateKeyFile=/path/to/key&passphrase=<optional>"
@@ -74,7 +87,13 @@ The latest [GOST](https://github.com/go-gost/gost) version is required for bette
 {{< /callout >}}
 
 ```sh
---proxy relay://<username>:<password>@server_host:port?<nodelay=false>
+--proxy relay://<username>:<password>@server_host:port
+```
+
+By default, the connection request is sent together with the first payload, which saves a round trip. Set `nodelay=true` to send the request right away and wait for the server's response before any data:
+
+```sh
+--proxy "relay://<username>:<password>@server_host:port?nodelay=true"
 ```
 
 ## Direct

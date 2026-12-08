@@ -74,7 +74,7 @@ tun2socks --device tun://tun0 --proxy socks5://host:port
     title="Gateway Mode"
     icon="server"
     subtitle="Acts as a Layer 3 gateway to route traffic from other devices on the same network."
-    link="docs/getting-started/docker-compose"
+    link="docs/getting-started/docker#gateway-mode"
   >}}
   {{< hextra/feature-card
     title="Full IPv6 Compatibility"
@@ -95,7 +95,7 @@ tun2socks --device tun://tun0 --proxy socks5://host:port
 </div>
 
 <div class="hx:mb-6 hx:text-gray-600 hx:dark:text-gray-400">
-  Over a 10G link, tun2socks reaches about 70% of raw upload speed and 78% of raw download speed, ahead of other tun2socks implementations.
+  Over a 10G link with 10 parallel connections, tun2socks reaches about 70% of the raw upload speed and 78% of the raw download speed, ahead of other tun2socks implementations.
 </div>
 
 <a href="docs/benchmarks/" class="hx:w-full hx:block">

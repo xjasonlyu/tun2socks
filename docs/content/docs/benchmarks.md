@@ -3,13 +3,17 @@ title: Benchmarks
 weight: 4
 ---
 
+{{< callout type="info" >}}
+These results were measured with tun2socks `v2.3.2`, `badvpn-tun2socks 1.999.130` and `go-tun2socks v1.16.11`.
+{{< /callout >}}
+
 ## Setup
 
-The host connects to the iPerf server with a 10G network card.
+The host connects to the iPerf3 server with a 10G network card.
 
 ### Platform A (Host)
 
-Docker container
+A Docker container.
 
 - **OS**: Arch Linux
 - **CPU**: Intel(R) Core(TM) i5-10500 CPU @ 3.10GHz
@@ -28,13 +32,13 @@ eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
 
 ### Platform B (iPerf3 Server)
 
-Physical machine
+A physical machine.
 
 - **OS**: Synology Linux
 - **CPU**: Intel(R) Atom(TM) CPU C3538 @ 2.10GHz
 - **Servers**:
-  - Socks5 server listen on: `0.0.0.0:1080`
-  - iPerf3 server listen on: `0.0.0.0:5201`
+  - SOCKS5 server listens on: `0.0.0.0:1080`
+  - iPerf3 server listens on: `0.0.0.0:5201`
 - **Interfaces**:
   - ovs_eth4: 192.168.0.1
   - ovs_eth5: 192.168.1.1
@@ -80,12 +84,12 @@ tun0: flags=4305<UP,POINTOPOINT,RUNNING,NOARP,MULTICAST>  mtu 9000
 ## Benchmark
 
 {{< callout type="info" >}}
-Upload and download speeds are tested with different numbers of connections, and each test is run multiple times to get an average result.
+Upload and download speeds were tested with different numbers of connections, and each test was run multiple times to get an average result.
 {{< /callout >}}
 
 ### Raw Speed
 
-First, we test raw connection speed from Host to server using iperf3. And it reaches more than 9 Gbits/sec (as expected).
+First, test the raw connection speed from the host to the server with iPerf3, without tun2socks. Download reaches more than 9 Gbits/sec, as expected.
 
 Upload
 ```console
@@ -115,7 +119,7 @@ $ iperf3 -c 192.168.0.1 -R -P 10
 
 ### badvpn-tun2socks
 
-Second, we test the [badvpn-tun2socks](https://github.com/ambrop72/badvpn) project, which is directly installed using pacman on Arch Linux.
+[badvpn-tun2socks](https://github.com/ambrop72/badvpn), installed with `pacman` on Arch Linux.
 
 - Version: `BadVPN tun2socks 1.999.130`
 - Command Line: `badvpn-tun2socks --tundev tun0 --socks-server-addr 192.168.0.1:1080 --netif-ipaddr 198.18.0.1 --netif-netmask 255.255.254.0`
@@ -149,7 +153,7 @@ $ iperf3 -c 192.168.1.1 -R -P 10
 
 ### go-tun2socks
 
-Then, we download the [go-tun2socks](https://github.com/eycorsican/go-tun2socks) binary from its original repo.
+[go-tun2socks](https://github.com/eycorsican/go-tun2socks), downloaded from its GitHub releases.
 
 - Version: `v1.16.11`
 - Command Line: `tun2socks-linux-amd64 -proxyServer 192.168.0.1:1080 -tunName tun0 -tunPersist`
@@ -182,7 +186,7 @@ $ iperf3 -c 192.168.1.1 -R -P 10
 
 ### tun2socks
 
-Finally, let's test this project!
+This project.
 
 - Version: `v2.3.2`
 - Command Line: `tun2socks-linux-amd64 -device tun0 -proxy socks5://192.168.0.1:1080`
@@ -215,11 +219,9 @@ $ iperf3 -c 192.168.1.1 -R -P 10
 
 ## Summary
 
-For all scenarios of usage, tun2socks performs best.
+tun2socks performs best in every scenario. With 10 parallel connections, it reaches:
 
-It achieves:
-
-- 70% raw speed upload
-- 78% raw speed download
+- 70% of the raw upload speed
+- 78% of the raw download speed
 
 ![benchmark](/images/benchmark.png)

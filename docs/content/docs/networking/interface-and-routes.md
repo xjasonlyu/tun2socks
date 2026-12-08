@@ -3,7 +3,7 @@ title: Interface and Routes
 weight: 1
 ---
 
-tun2socks doesn't configure addresses or routes for you. Here is how to do it on each platform.
+Except in the [Docker image]({{< relref "/docs/getting-started/docker" >}}), tun2socks doesn't configure addresses or routes for you. This page summarizes the commands for each platform. For complete setups, see [Examples]({{< relref "/docs/getting-started/examples" >}}).
 
 ## Linux
 
@@ -21,12 +21,15 @@ ip addr add {ip_addr/mask} dev {interface}
 To add a new route, the syntax is:
 
 ```sh
-ip route add {NETWORK/MASK} via {GATEWAYIP}
+ip route add {NETWORK/MASK} via {GATEWAY_IP}
 ip route add {NETWORK/MASK} dev {DEVICE}
+```
 
-## Add default route using ip ##
-ip route add default {NETWORK/MASK} dev {DEVICE}
-ip route add default {NETWORK/MASK} via {GATEWAYIP}
+To add a default route:
+
+```sh
+ip route add default via {GATEWAY_IP}
+ip route add default dev {DEVICE}
 ```
 
 For example, to add a route to network `192.168.1.0/24` via gateway `192.168.1.254`:

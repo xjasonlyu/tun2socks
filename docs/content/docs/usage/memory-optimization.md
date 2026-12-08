@@ -1,19 +1,29 @@
 ---
 title: Memory Optimization
-weight: 4
+weight: 5
 ---
 
-tun2socks is designed for the best performance, so its memory consumption can sometimes be relatively high.
+tun2socks is tuned for throughput by default, which can use a lot of memory when there are many connections. The memory used by each TCP connection is mostly its send and receive buffers, which you can tune with these options:
 
-Starting with `v2.4.0`, there are three TCP options to tune it:
+| Option | Default | Description |
+| --- | --- | --- |
+| `--tcp-sndbuf` | `1m` | TCP send buffer size. |
+| `--tcp-rcvbuf` | `1m` | TCP receive buffer size. |
+| `--tcp-auto-tuning` | disabled | TCP receive buffer auto-tuning, which grows the receive buffer as needed. |
 
-- `--tcp-sndbuf`: TCP send buffer size.
-- `--tcp-rcvbuf`: TCP receive buffer size.
-- `--tcp-auto-tuning`: TCP moderate receive buffer auto-tuning.
+Sizes accept units such as `64k`, `512KiB` or `2m`, and are limited to the range `4k`–`4m`.
 
-The default send and receive buffer size is 1 MiB, and receive buffer auto-tuning is disabled by default (it was enabled by default before `v2.4.0`).
+Choose the buffer size based on the memory available:
 
-To optimize memory usage on different systems, adjust the buffer sizes:
+- **Plenty of memory:** set a large buffer size, e.g. `2m`–`4m`, and enable `--tcp-auto-tuning`. This uses more memory, but increases throughput.
+- **Limited memory:** set a small buffer size, e.g. `16k`–`64k`. This can use up to 80% less memory than a large buffer size, at the cost of throughput.
 
-- If you have plenty of memory available, set a large buffer size, e.g. `2-4m`, and even turn on `--tcp-auto-tuning`. This uses a lot of RAM, but increases throughput.
-- On memory-constrained systems, set a small buffer size, e.g. `16-64k`. A small buffer size can reduce memory usage by up to 80% compared to a large one.
+For example, on a router with little memory:
+
+```sh
+tun2socks --device tun0 --proxy socks5://host:port --tcp-sndbuf 32k --tcp-rcvbuf 32k
+```
+
+{{< callout type="info" >}}
+Before `v2.4.0`, receive buffer auto-tuning was enabled by default.
+{{< /callout >}}

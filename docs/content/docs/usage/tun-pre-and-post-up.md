@@ -1,33 +1,29 @@
 ---
 title: TUN Pre- and Post-Up
-weight: 3
+weight: 4
 ---
 
-Sometimes you want to run commands before or after the TUN device is set up. The `--tun-pre-up` and `--tun-post-up` options cover these cases:
+Use `--tun-pre-up` and `--tun-post-up` to run a command around the TUN device setup:
 
-- **`--tun-pre-up`**: the command runs before the TUN device is created.
-- **`--tun-post-up`**: the command runs after the TUN device has been created.
-
-For example, to run a script that configures the addresses and routes of the interface:
+- **`--tun-pre-up`**: runs before the TUN device is created.
+- **`--tun-post-up`**: runs after the TUN device has been created, e.g. to assign addresses and add routes. It only runs if tun2socks started successfully.
 
 ```sh
---tun-post-up "./your_script.sh"
+tun2socks --device tun0 --proxy socks5://host:port --tun-post-up "./setup-routes.sh"
 ```
 
-{{< callout type="info" >}}
-The script must have execute permission.
-{{< /callout >}}
+The script must have execute permission. If a command fails, tun2socks logs the error and keeps running.
 
 ## Multiple Commands
 
-To run multiple commands, call a shell to do the trick:
+The command is split into arguments like a shell would, but it is not run by a shell. Pipes, redirects, `&&` and `;` don't work directly. To use them, call a shell explicitly:
 
 ```sh
---tun-post-up "sh -c 'echo 1234567890 > a.txt && ./run_some_scripts.sh && rm -rf a.txt'"
+--tun-post-up "sh -c 'ip addr add 198.18.0.1/15 dev tun0 && ip link set dev tun0 up'"
 ```
 
-Or on Windows:
+On Windows:
 
 ```sh
---tun-post-up "powershell -Command 'command1 ; command2 ; command3'"
+--tun-post-up "powershell -Command 'command1; command2; command3'"
 ```
