@@ -37,10 +37,10 @@ menu:
     - name: Docs
       pageRef: /docs
       weight: 1
-    - name: Releases ↗
+    - name: 📦 Releases ↗
       url: "https://github.com/xjasonlyu/tun2socks/releases"
       weight: 2
-    - name: Sponsor ↗
+    - name: 💖 Sponsor ↗
       url: "https://github.com/sponsors/xjasonlyu"
       weight: 3
     - name: Search
