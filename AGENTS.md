@@ -1,5 +1,10 @@
 # AGENTS.md
 
+## Conventions
+
+- Use `go.uber.org/atomic` for atomic operations, not `sync/atomic`.
+- Write tests with `github.com/stretchr/testify`.
+
 ## Workflows
 
 - Order a workflow's top-level keys as in GitHub's workflow syntax docs: `name`, `run-name`, `on`, `permissions`, `env`, `defaults`, `concurrency`, `jobs`.
