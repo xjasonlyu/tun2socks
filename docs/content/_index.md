@@ -3,15 +3,6 @@ title: tun2socks
 layout: hextra-home
 ---
 
-{{< hextra/hero-container
-  image="images/icon.png"
-  imageTitle="tun2socks"
-  imageLink="docs"
-  imageWidth="300"
-  imageHeight="300"
-  imageClass="hx:max-md:hidden"
->}}
-
 {{< hextra/hero-badge link="https://github.com/xjasonlyu/tun2socks" >}}
   <div class="hx:w-2 hx:h-2 hx:rounded-full hx:bg-primary-400"></div>
   <span>Free, open source</span>
@@ -35,21 +26,7 @@ layout: hextra-home
 {{< hextra/hero-button text="Download" link="https://github.com/xjasonlyu/tun2socks/releases" style="background: transparent; color: inherit; border: 1px solid rgba(127,127,127,.4)" >}}
 </div>
 
-{{< /hextra/hero-container >}}
-
-<div class="hx:mt-12 hx:mb-4">
-{{< hextra/hero-section heading="h3" >}}One command to tunnel everything{{< /hextra/hero-section >}}
-</div>
-
-<div class="hx:w-full">
-
-```sh
-tun2socks --device tun://tun0 --proxy socks5://host:port
-```
-
-</div>
-
-<div class="hx:mt-12"></div>
+<div class="hx:mt-6"></div>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
@@ -90,18 +67,3 @@ tun2socks --device tun://tun0 --proxy socks5://host:port
   >}}
 {{< /hextra/feature-grid >}}
 
-<div class="hx:mt-16 hx:mb-4">
-{{< hextra/hero-section heading="h3" >}}Fast by design{{< /hextra/hero-section >}}
-</div>
-
-<div class="hx:mb-6 hx:text-gray-600 hx:dark:text-gray-400">
-  Over a 10G link with 10 parallel connections, tun2socks reaches about 70% of the raw upload speed and 78% of the raw download speed, ahead of other tun2socks implementations.
-</div>
-
-<a href="docs/benchmarks/" class="hx:w-full hx:block">
-  <img src="images/benchmark.png" alt="tun2socks benchmark" width="1980" height="610" style="width: 100%; height: auto; border-radius: 1rem;" />
-</a>
-
-<div class="hx:mt-6">
-{{< hextra/hero-button text="See benchmarks" link="docs/benchmarks" >}}
-</div>
