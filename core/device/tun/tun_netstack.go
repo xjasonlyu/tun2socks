@@ -22,9 +22,7 @@ type TUN struct {
 	mtu  uint32
 	name string
 
-	// closed makes Close idempotent: the stack closes the link endpoint
-	// again after the device is closed, and a second unix.Close could close
-	// an unrelated file that reused the fd.
+	// closed prevents closing fd twice.
 	closed atomic.Bool
 }
 
