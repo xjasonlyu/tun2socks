@@ -12,20 +12,20 @@ layout: hextra-home
 {{< /hextra/hero-badge >}}
 
 <div class="hx:mt-6 hx:mb-6">
-{{< hextra/hero-headline >}}
+{{< hextra/hero-headline style="font-size: clamp(2.5rem, 7vw, 5rem); line-height: 1.05; letter-spacing: -0.04em;" >}}
   Route every packet&nbsp;<br class="hx:sm:block hx:hidden" />through your proxy
 {{< /hextra/hero-headline >}}
 </div>
 
 <div class="hx:mb-12">
-{{< hextra/hero-subtitle >}}
+{{< hextra/hero-subtitle style="font-size: clamp(1.125rem, 2.2vw, 1.5rem); line-height: 1.5;" >}}
   tun2socks turns any proxy into a system-wide tunnel,&nbsp;<br class="hx:sm:block hx:hidden" />powered by the gVisor user-space TCP/IP stack.
 {{< /hextra/hero-subtitle >}}
 </div>
 
 <div class="hx:mb-6 hx:flex hx:flex-wrap hx:justify-center" style="gap: 0.75rem">
-{{< hextra/hero-button text="Get Started" link="docs" >}}
-{{< hextra/hero-button text="Download" link="https://github.com/xjasonlyu/tun2socks/releases" style="background: transparent; color: inherit; border: 1px solid rgba(127,127,127,.4)" >}}
+{{< hextra/hero-button text="Get Started" link="docs" style="font-size: 1.0625rem; padding: 0.875rem 1.75rem;" >}}
+{{< hextra/hero-button text="Download" link="https://github.com/xjasonlyu/tun2socks/releases" style="font-size: 1.0625rem; padding: 0.875rem 1.75rem; background: transparent; color: inherit; border: 1px solid rgba(127,127,127,.4)" >}}
 </div>
 
 </div>
