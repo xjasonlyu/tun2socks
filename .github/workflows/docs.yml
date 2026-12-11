@@ -21,9 +21,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: read # for configure-pages
     env:
       HUGO_VERSION: "0.171.2"
       DEPLOY: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
@@ -49,16 +46,10 @@ jobs:
           hugo-version: ${{ env.HUGO_VERSION }}
           extended: true
 
-      - name: Set up Pages
-        id: pages
-        if: ${{ env.DEPLOY == 'true' }}
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
       - name: Build
         env:
           HUGO_ENVIRONMENT: production
-          BASE_URL: ${{ steps.pages.outputs.base_url }}
-        run: hugo --gc --minify --panicOnWarning ${BASE_URL:+--baseURL "${BASE_URL}/"}
+        run: hugo --gc --minify --panicOnWarning
 
       - name: Upload Pages artifact
         if: ${{ env.DEPLOY == 'true' }}
