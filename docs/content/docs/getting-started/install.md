@@ -9,9 +9,11 @@ Download the binary for your platform from [GitHub Releases](https://github.com/
 
 {{< tabs >}}
   {{< tab name="Linux / macOS / BSD" >}}
+  Replace `<os>-<arch>` with your platform, e.g. `linux-amd64`, `darwin-arm64` or `freebsd-amd64`:
+
   ```sh
-  unzip tun2socks-linux-amd64.zip
-  sudo install tun2socks-linux-amd64 /usr/local/bin/tun2socks
+  unzip tun2socks-<os>-<arch>.zip
+  sudo install tun2socks-<os>-<arch> /usr/local/bin/tun2socks
   ```
   {{< /tab >}}
   {{< tab name="Windows" >}}

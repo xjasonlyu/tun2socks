@@ -31,7 +31,13 @@ ip link set dev tun0 up
 
 ### Configure routes
 
-Configure the default route table with different metrics. Let's say the primary interface is `eth0` and the gateway is `172.17.0.1`.
+First, save the current default route, so that you can restore it later:
+
+```sh
+ip route show default > default-route.txt
+```
+
+Then configure the default route table with different metrics. Let's say the primary interface is `eth0` and the gateway is `172.17.0.1`.
 
 ```sh
 ip route del default
@@ -58,13 +64,13 @@ sysctl net.ipv4.conf.eth0.rp_filter=0
 ```
 {{< /callout >}}
 
-To undo the changes, stop tun2socks and restore the original default route:
+To undo the changes, stop tun2socks, remove the added routes and the TUN interface, and restore the saved default route:
 
 ```sh
-ip route del default via 198.18.0.1 dev tun0
-ip route del default via 172.17.0.1 dev eth0
-ip route add default via 172.17.0.1 dev eth0
+ip route del default via 198.18.0.1 dev tun0 metric 1
+ip route del default via 172.17.0.1 dev eth0 metric 10
 ip link del tun0
+ip route add $(cat default-route.txt)
 ```
 
 ## macOS
