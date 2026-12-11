@@ -25,6 +25,7 @@ jobs:
       contents: read
       pages: read # for configure-pages
     env:
+      HUGO_VERSION: "0.171.2"
       DEPLOY: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     defaults:
       run:
@@ -45,7 +46,7 @@ jobs:
       - name: Set up Hugo
         uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
         with:
-          hugo-version: "latest"
+          hugo-version: ${{ env.HUGO_VERSION }}
           extended: true
 
       - name: Set up Pages
