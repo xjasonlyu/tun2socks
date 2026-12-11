@@ -5,6 +5,7 @@ package tun
 import (
 	"fmt"
 
+	"go.uber.org/atomic"
 	"golang.org/x/sys/unix"
 	"gvisor.dev/gvisor/pkg/rawfile"
 	"gvisor.dev/gvisor/pkg/tcpip/link/fdbased"
@@ -20,6 +21,9 @@ type TUN struct {
 	fd   int
 	mtu  uint32
 	name string
+
+	// closed makes Close idempotent.
+	closed atomic.Bool
 }
 
 func Open(name string, mtu uint32) (device.Device, error) {
@@ -77,6 +81,9 @@ func (t *TUN) Name() string {
 }
 
 func (t *TUN) Close() {
+	if t.closed.Swap(true) {
+		return
+	}
 	defer t.LinkEndpoint.Close()
 	_ = unix.Close(t.fd)
 }
