@@ -4,6 +4,7 @@ package tun
 
 import (
 	"fmt"
+	"sync/atomic"
 
 	"golang.org/x/sys/unix"
 	"gvisor.dev/gvisor/pkg/rawfile"
@@ -20,6 +21,11 @@ type TUN struct {
 	fd   int
 	mtu  uint32
 	name string
+
+	// closed makes Close idempotent: the stack closes the link endpoint
+	// again after the device is closed, and a second unix.Close could close
+	// an unrelated file that reused the fd.
+	closed atomic.Bool
 }
 
 func Open(name string, mtu uint32) (device.Device, error) {
@@ -77,6 +83,9 @@ func (t *TUN) Name() string {
 }
 
 func (t *TUN) Close() {
+	if t.closed.Swap(true) {
+		return
+	}
 	defer t.LinkEndpoint.Close()
 	_ = unix.Close(t.fd)
 }
