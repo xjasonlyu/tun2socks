@@ -1,5 +1,5 @@
 ---
-title: Interface and Routes
+title: Interfaces and Routes
 weight: 1
 ---
 
@@ -15,21 +15,21 @@ See also:
 The syntax to add an IPv4/IPv6 address is:
 
 ```sh
-ip addr add {ip_addr/mask} dev {interface}
+ip addr add <address/prefix> dev <interface>
 ```
 
 To add a new route, the syntax is:
 
 ```sh
-ip route add {NETWORK/MASK} via {GATEWAY_IP}
-ip route add {NETWORK/MASK} dev {DEVICE}
+ip route add <network/prefix> via <gateway>
+ip route add <network/prefix> dev <interface>
 ```
 
 To add a default route:
 
 ```sh
-ip route add default via {GATEWAY_IP}
-ip route add default dev {DEVICE}
+ip route add default via <gateway>
+ip route add default dev <interface>
 ```
 
 For example, to add a route to network `192.168.1.0/24` via gateway `192.168.1.254`:
@@ -52,12 +52,12 @@ See also:
 To add an address on BSD-family systems:
 
 - **IPv4**: `ifconfig <interface> <address> netmask <netmask>`
-- **IPv6**: `ifconfig <interface> inet6 <address> prefixlen <prefixlength>`
+- **IPv6**: `ifconfig <interface> inet6 <address> prefixlen <prefix>`
 
 To add routes on BSD-family systems:
 
-- **IPv4**: `route add -net <network_address/prefixlength> <local_address>`
-- **IPv6**: `route add -net -inet6 <network_address/prefixlength> <local_address>`
+- **IPv4**: `route add -net <network/prefix> <gateway>`
+- **IPv6**: `route add -net -inet6 <network/prefix> <gateway>`
 
 ## Windows
 
@@ -72,15 +72,15 @@ See also:
 To add an address on Windows:
 
 - **IPv4**: `netsh interface ipv4 set address <interface> static <address> <netmask>`
-- **IPv6**: `netsh interface ipv6 set address <interface> static <address/prefixlength>`
+- **IPv6**: `netsh interface ipv6 set address <interface> static <address/prefix>`
 
 For example, to set a static IPv4 address for `NetLAN1` with both the subnet mask and gateway:
 
 ```sh
-netsh interface ipv4 set address "NetLAN1" static <ip_address> <subnet_mask> <gateway>
+netsh interface ipv4 set address "NetLAN1" static <address> <netmask> <gateway>
 ```
 
 To add routes on Windows:
 
-- **IPv4**: `netsh interface ipv4 add route <network_address> <netmask> <interface> <nexthop>`
-- **IPv6**: `netsh interface ipv6 add route <network_address/prefixlength> <interface> <nexthop>`
+- **IPv4**: `netsh interface ipv4 add route <network> <netmask> <interface> <gateway>`
+- **IPv6**: `netsh interface ipv6 add route <network/prefix> <interface> <gateway>`

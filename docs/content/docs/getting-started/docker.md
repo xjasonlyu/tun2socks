@@ -17,7 +17,7 @@ docker run -d --name tun2socks \
   ghcr.io/xjasonlyu/tun2socks:latest
 ```
 
-All traffic leaving the container's network namespace now goes through the proxy. To proxy another container, share the network namespace with `--network container:tun2socks`:
+All traffic leaving the container's network namespace now goes through the proxy. To send another container's traffic through the proxy, share its network namespace with `--network container:tun2socks`:
 
 ```sh
 docker run --rm --network container:tun2socks curlimages/curl https://example.com
@@ -99,7 +99,7 @@ By default, the Docker host itself can't reach a container on a macvlan network.
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `PROXY` | `direct://` | Proxy to use, see [Proxy Models]({{< relref "/docs/usage/proxy-models" >}}). |
+| `PROXY` | `direct://` | Proxy to use, see [Proxy Protocols]({{< relref "/docs/usage/proxy-protocols" >}}). |
 | `LOGLEVEL` | `info` | Log level: `debug`, `info`, `warn`, `error` or `silent`. |
 | `TUN` | `tun0` | Name of the TUN device. |
 | `ADDR` | `198.18.0.1/15` | Address assigned to the TUN device. |
@@ -116,7 +116,7 @@ By default, the Docker host itself can't reach a container on a macvlan network.
 | `IPTABLES_LEGACY` | | Set to `1` to use the `iptables-legacy` backend in `EXTRA_COMMANDS`. |
 | `FWMARK` | `0x22b` | Firewall mark set on tun2socks' own outgoing traffic. |
 | `TABLE` | `0x22b` | Routing table used for traffic sent to the TUN device. |
-| `CLONE_MAIN` | `1` | Set to `0` to not copy the main routing table into `TABLE`. |
+| `CLONE_MAIN` | `1` | Set to `0` to skip copying the main routing table into `TABLE`. |
 
 ## How Routing Works
 

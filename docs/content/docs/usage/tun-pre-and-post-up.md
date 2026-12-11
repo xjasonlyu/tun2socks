@@ -16,7 +16,7 @@ The script must have execute permission. If a command fails, tun2socks logs the 
 
 ## Multiple Commands
 
-The command is split into arguments like a shell would, but it is not run by a shell. Pipes, redirects, `&&` and `;` don't work directly. To use them, call a shell explicitly:
+The command is split into arguments as a shell would split it, but it is not run by a shell. Pipes, redirects, `&&` and `;` don't work directly. To use them, call a shell explicitly:
 
 ```sh
 --tun-post-up "sh -c 'ip addr add 198.18.0.1/15 dev tun0 && ip link set dev tun0 up'"

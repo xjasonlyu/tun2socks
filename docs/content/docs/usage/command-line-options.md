@@ -13,8 +13,8 @@ tun2socks --device <device> --proxy <proxy> [options]
 
 | Option | Description |
 | --- | --- |
-| `-d`, `--device` | Device to use, as `[driver://]name`. See [Device Models]({{< relref "device-models" >}}). |
-| `-p`, `--proxy` | Proxy to use, as `[protocol://]host[:port]`. See [Proxy Models]({{< relref "proxy-models" >}}). |
+| `-d`, `--device` | Device to use, as `[driver://]name`. See [Devices]({{< relref "devices" >}}). |
+| `-p`, `--proxy` | Proxy to use, as `[protocol://]host[:port]`. See [Proxy Protocols]({{< relref "proxy-protocols" >}}). |
 | `-c`, `--config` | Path to a YAML configuration file. |
 | `--interface` | Network interface that tun2socks sends its own traffic through (Linux, macOS, Windows). Use it to avoid routing loops. |
 | `--fwmark` | Firewall mark set on tun2socks' own traffic (Linux, BSD), for policy routing. |

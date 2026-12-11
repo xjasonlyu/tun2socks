@@ -43,7 +43,7 @@ layout: hextra-home
     title="Multi-Protocol"
     icon="switch-horizontal"
     subtitle="Supports HTTP, SOCKS4, SOCKS5, Shadowsocks, SSH and Relay proxies with optional authentication."
-    link="docs/usage/proxy-models"
+    link="docs/usage/proxy-protocols"
   >}}
   {{< hextra/feature-card
     title="Cross-Platform"
@@ -61,7 +61,7 @@ layout: hextra-home
     title="Full IPv6 Compatibility"
     icon="globe"
     subtitle="Natively supports IPv6, and tunnels IPv4 over IPv6 and vice versa."
-    link="docs/networking/interface-and-routes"
+    link="docs/networking/interfaces-and-routes"
   >}}
   {{< hextra/feature-card
     title="User-Space Networking"

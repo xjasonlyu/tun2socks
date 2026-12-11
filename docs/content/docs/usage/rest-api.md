@@ -13,7 +13,7 @@ If no host is given, the API listens on all interfaces.
 
 ## Authentication
 
-To require a token, put it before the address:
+To require a token, add it before the address, followed by `@`:
 
 ```sh
 --restapi "http://<token>@0.0.0.0:8080"

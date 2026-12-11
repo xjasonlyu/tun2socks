@@ -1,5 +1,5 @@
 ---
-title: Device Models
+title: Devices
 weight: 3
 ---
 
@@ -31,8 +31,8 @@ Set the device MTU with `--mtu`.
 
 ## File Descriptor
 
-Use a TUN device that is already open, by its file descriptor. This is useful when another process creates the device, e.g. a VPN app on Android or iOS.
+Pass the file descriptor of a TUN device that is already open. This is useful when another process creates the device, e.g. a VPN app on Android or iOS.
 
 ```sh
---device fd://<fd_int>
+--device fd://<fd>
 ```

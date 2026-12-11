@@ -9,7 +9,7 @@ These examples route all of a machine's traffic through a proxy. Each one:
 2. Routes traffic into the TUN device.
 3. Starts tun2socks with `--interface` set to the primary network interface, so that its own connections to the proxy server leave through that interface instead of looping back into the TUN device.
 
-Replace `host:port` with your proxy server, see [Proxy Models]({{< relref "/docs/usage/proxy-models" >}}) for the supported formats. All commands need root or administrator privileges.
+Replace `host:port` with your proxy server, see [Proxy Protocols]({{< relref "/docs/usage/proxy-protocols" >}}) for the supported formats. All commands need root or administrator privileges.
 
 {{< callout type="warning" >}}
 The proxy server must not run on the same machine, e.g. `127.0.0.1:1080`. Its traffic would be routed back into the TUN device, causing a routing loop.
@@ -19,9 +19,9 @@ The proxy server must not run on the same machine, e.g. `127.0.0.1:1080`. Its tr
 
 {{% steps %}}
 
-### Create the TUN interface
+### Create the TUN device
 
-Create TUN interface `tun0` and assign an IP address to it.
+Create a TUN device named `tun0` and assign an IP address to it.
 
 ```sh
 ip tuntap add mode tun dev tun0
@@ -37,7 +37,7 @@ First, save the current default route, so that you can restore it later:
 ip route show default > default-route.txt
 ```
 
-Then configure the default route table with different metrics. Let's say the primary interface is `eth0` and the gateway is `172.17.0.1`.
+Then add default routes with different metrics. This example assumes the primary interface is `eth0` and the gateway is `172.17.0.1`.
 
 ```sh
 ip route del default
@@ -56,7 +56,7 @@ tun2socks --device tun0 --proxy socks5://host:port --interface eth0
 {{% /steps %}}
 
 {{< callout type="info" >}}
-Sometimes you need to disable `rp_filter` for the corresponding interface so that it can receive packets from other interfaces.
+If replies are dropped, disable `rp_filter` on the primary interface (`eth0` here) and globally:
 
 ```sh
 sysctl net.ipv4.conf.all.rp_filter=0
@@ -64,7 +64,7 @@ sysctl net.ipv4.conf.eth0.rp_filter=0
 ```
 {{< /callout >}}
 
-To undo the changes, stop tun2socks, remove the added routes and the TUN interface, and restore the saved default route:
+To undo the changes, stop tun2socks, remove the added routes and the TUN device, and restore the saved default route:
 
 ```sh
 ip route del default via 198.18.0.1 dev tun0 metric 1
@@ -79,15 +79,15 @@ ip route add $(cat default-route.txt)
 
 ### Start tun2socks
 
-On macOS, start tun2socks first so that it creates the TUN interface for you. The device name must be `utun` followed by a number.
+On macOS, start tun2socks first so that it creates the TUN device for you. The device name must be `utun` followed by a number.
 
 ```sh
 tun2socks --device utun123 --proxy socks5://host:port --interface en0
 ```
 
-### Bring up the TUN interface
+### Bring up the TUN device
 
-Use `ifconfig` to bring the TUN interface up and assign addresses to it.
+Use `ifconfig` to bring the TUN device up and assign addresses to it.
 
 ```sh
 sudo ifconfig utun123 198.18.0.1 198.18.0.1 up
@@ -95,7 +95,7 @@ sudo ifconfig utun123 198.18.0.1 198.18.0.1 up
 
 ### Configure routes
 
-Route IPv4 traffic to the TUN interface. Together, these routes cover almost every IPv4 address and are more specific than the default route, so they take precedence without replacing it. The original default route stays in place for tun2socks' own connections.
+Route IPv4 traffic to the TUN device. Together, these routes cover almost every IPv4 address and are more specific than the default route, so they take precedence without replacing it. The original default route stays in place for tun2socks' own connections.
 
 ```sh
 sudo route add -net 1.0.0.0/8 198.18.0.1
@@ -119,7 +119,7 @@ Make sure `wintun.dll` is installed, see [Installation]({{< relref "install" >}}
 
 ### Start tun2socks
 
-In this example, `WIFI` is the default primary network interface.
+In this example, `WIFI` is the primary network interface.
 
 ```sh
 tun2socks --device wintun --proxy socks5://host:port --interface "WIFI"
@@ -127,7 +127,7 @@ tun2socks --device wintun --proxy socks5://host:port --interface "WIFI"
 
 ### Assign an address
 
-Unlike macOS, you don't need to bring up the interface by hand. You only need to assign an IP address to it.
+Unlike on macOS, you don't need to bring up the TUN device by hand. You only need to assign an IP address to it.
 
 ```sh
 netsh interface ipv4 set address name="wintun" source=static addr=192.168.123.1 mask=255.255.255.0
@@ -135,7 +135,7 @@ netsh interface ipv4 set address name="wintun" source=static addr=192.168.123.1 
 
 ### Set up DNS
 
-On Windows, you usually need to set up the DNS address for the interface manually.
+On Windows, you usually need to set the DNS server for the TUN device manually.
 
 ```sh
 netsh interface ipv4 set dnsservers name="wintun" static address=8.8.8.8 register=none validate=no
@@ -143,7 +143,7 @@ netsh interface ipv4 set dnsservers name="wintun" static address=8.8.8.8 registe
 
 ### Configure routes
 
-Route default traffic to the TUN interface.
+Route default traffic to the TUN device.
 
 ```sh
 netsh interface ipv4 add route 0.0.0.0/0 "wintun" 192.168.123.1 metric=1
@@ -153,4 +153,4 @@ netsh interface ipv4 add route 0.0.0.0/0 "wintun" 192.168.123.1 metric=1
 
 ## Android
 
-On Android, a VPN app passes its TUN file descriptor to tun2socks with `--device fd://<fd>`, see [Device Models]({{< relref "/docs/usage/device-models" >}}) and [xjasonlyu/tun2socks#123](https://github.com/xjasonlyu/tun2socks/issues/123).
+On Android, a VPN app passes its TUN file descriptor to tun2socks with `--device fd://<fd>`, see [Devices]({{< relref "/docs/usage/devices" >}}) and [xjasonlyu/tun2socks#123](https://github.com/xjasonlyu/tun2socks/issues/123).
