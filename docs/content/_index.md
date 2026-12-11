@@ -3,6 +3,8 @@ title: tun2socks
 layout: hextra-home
 ---
 
+<div class="hx:w-full hx:flex hx:flex-col hx:items-center hx:text-center hx:mt-8">
+
 {{< hextra/hero-badge link="https://github.com/xjasonlyu/tun2socks" >}}
   <div class="hx:w-2 hx:h-2 hx:rounded-full hx:bg-primary-400"></div>
   <span>Free, open source</span>
@@ -21,12 +23,14 @@ layout: hextra-home
 {{< /hextra/hero-subtitle >}}
 </div>
 
-<div class="hx:mb-6 hx:flex hx:flex-wrap" style="gap: 0.75rem">
+<div class="hx:mb-6 hx:flex hx:flex-wrap hx:justify-center" style="gap: 0.75rem">
 {{< hextra/hero-button text="Get Started" link="docs" >}}
 {{< hextra/hero-button text="Download" link="https://github.com/xjasonlyu/tun2socks/releases" style="background: transparent; color: inherit; border: 1px solid rgba(127,127,127,.4)" >}}
 </div>
 
-<div class="hx:mt-6"></div>
+</div>
+
+<div class="hx:mt-12"></div>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
