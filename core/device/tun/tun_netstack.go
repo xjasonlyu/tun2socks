@@ -22,7 +22,7 @@ type TUN struct {
 	mtu  uint32
 	name string
 
-	// closed prevents closing fd twice.
+	// closed makes Close idempotent.
 	closed atomic.Bool
 }
 
