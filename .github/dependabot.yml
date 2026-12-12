@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: "weekly"
     commit-message:
-      prefix: "Chore(actions)"
+      prefix: "CI(deps)"
     labels:
       - "dependencies"
       - "actions"
@@ -30,4 +30,4 @@ updates:
     schedule:
       interval: "weekly"
     commit-message:
-      prefix: "Chore(docs)"
+      prefix: "Docs(deps)"
