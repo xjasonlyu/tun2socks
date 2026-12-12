@@ -46,8 +46,6 @@ jobs:
           extended: true
 
       - name: Build
-        env:
-          HUGO_ENVIRONMENT: production
         run: hugo --gc --minify --panicOnWarning
 
       - name: Upload Pages artifact
