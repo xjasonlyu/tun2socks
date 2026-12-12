@@ -67,7 +67,7 @@ params:
   page:
     width: wide
   footer:
-    displayCopyright: false # rendered by layouts/_partials/custom/footer.html
+    displayCopyright: true
     displayPoweredBy: false
   displayUpdatedDate: true
   search:
