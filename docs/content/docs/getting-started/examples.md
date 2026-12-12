@@ -153,4 +153,4 @@ netsh interface ipv4 add route 0.0.0.0/0 "wintun" 192.168.123.1 metric=1
 
 ## Android
 
-On Android, a VPN app passes its TUN file descriptor to tun2socks with `--device fd://<fd>`, see [Devices]({{< relref "/docs/usage/devices" >}}) and [xjasonlyu/tun2socks#123](https://github.com/xjasonlyu/tun2socks/issues/123).
+On Android, a VPN app passes its TUN file descriptor to tun2socks with `--device fd://<fd>`, see [Device Drivers]({{< relref "/docs/usage/device-drivers" >}}) and [xjasonlyu/tun2socks#123](https://github.com/xjasonlyu/tun2socks/issues/123).

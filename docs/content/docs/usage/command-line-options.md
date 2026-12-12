@@ -13,7 +13,7 @@ tun2socks --device <device> --proxy <proxy> [options]
 
 | Option | Description |
 | --- | --- |
-| `-d`, `--device` | Device to use, as `[driver://]name`. See [Devices]({{< relref "devices" >}}). |
+| `-d`, `--device` | Device to use, as `[driver://]name`. See [Device Drivers]({{< relref "device-drivers" >}}). |
 | `-p`, `--proxy` | Proxy to use, as `[protocol://]host[:port]`. See [Proxy Protocols]({{< relref "proxy-protocols" >}}). |
 | `-c`, `--config` | Path to a YAML configuration file. |
 | `--interface` | Network interface that tun2socks sends its own traffic through (Linux, macOS, Windows). Use it to avoid routing loops. |

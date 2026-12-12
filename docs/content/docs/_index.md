@@ -28,7 +28,7 @@ For detailed examples, see [Examples]({{< relref "/docs/getting-started/examples
 
 {{< cards >}}
   {{< card link="getting-started" title="Getting Started" icon="play" subtitle="Install tun2socks and run it on your platform." >}}
-  {{< card link="usage" title="Usage" icon="adjustments" subtitle="Proxy protocols and devices, hooks and tuning options." >}}
+  {{< card link="usage" title="Usage" icon="adjustments" subtitle="Proxy protocols and device drivers, hooks and tuning options." >}}
   {{< card link="networking" title="Networking" icon="globe-alt" subtitle="Interfaces, routes and DNS for each operating system." >}}
   {{< card link="benchmarks" title="Benchmarks" icon="chart-bar" subtitle="Throughput compared with other tun2socks implementations." >}}
 {{< /cards >}}

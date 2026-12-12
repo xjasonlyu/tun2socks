@@ -1,5 +1,5 @@
 ---
-title: Devices
+title: Device Drivers
 weight: 3
 ---
 
