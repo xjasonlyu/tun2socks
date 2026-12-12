@@ -2,9 +2,12 @@ package iobased
 
 import (
 	"bytes"
+	"errors"
 	"syscall"
 	"testing"
+	"time"
 
+	"github.com/stretchr/testify/require"
 	"gvisor.dev/gvisor/pkg/buffer"
 	"gvisor.dev/gvisor/pkg/tcpip"
 	"gvisor.dev/gvisor/pkg/tcpip/header"
@@ -81,5 +84,44 @@ func TestWritePacketNoHeaderWithoutOffset(t *testing.T) {
 
 	if got := w.Bytes(); !bytes.Equal(got, packet) {
 		t.Errorf("written bytes = %x, want %x", got, packet)
+	}
+}
+
+// errorRW is a device whose reads always fail.
+type errorRW struct {
+	err error
+}
+
+func (r errorRW) Read([]byte) (int, error)  { return 0, r.err }
+func (r errorRW) Write([]byte) (int, error) { return 0, nil }
+
+// nopDispatcher is a stack.NetworkDispatcher that drops every packet.
+type nopDispatcher struct{}
+
+func (nopDispatcher) DeliverNetworkPacket(tcpip.NetworkProtocolNumber, *stack.PacketBuffer) {}
+func (nopDispatcher) DeliverLinkPacket(tcpip.NetworkProtocolNumber, *stack.PacketBuffer)    {}
+
+func TestSetErrorHandlerReportsReadFailure(t *testing.T) {
+	cause := errors.New("device gone")
+	ep, err := New(errorRW{err: cause}, 1500, 0)
+	require.NoError(t, err)
+
+	got := make(chan error, 2)
+	ep.SetErrorHandler(func(err error) { got <- err })
+	ep.Attach(nopDispatcher{})
+
+	select {
+	case err := <-got:
+		require.ErrorIs(t, err, cause)
+	case <-time.After(5 * time.Second):
+		t.Fatal("handler not called after the read loop failed")
+	}
+
+	// The loop has exited, so no further report can be on its way.
+	ep.Wait()
+	select {
+	case err := <-got:
+		t.Fatalf("handler called twice, second error = %v", err)
+	default:
 	}
 }

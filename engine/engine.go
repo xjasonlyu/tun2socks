@@ -9,6 +9,7 @@ import (
 
 	"github.com/docker/go-units"
 	"github.com/google/shlex"
+	"go.uber.org/atomic"
 	"gvisor.dev/gvisor/pkg/tcpip"
 	"gvisor.dev/gvisor/pkg/tcpip/stack"
 
@@ -40,6 +41,13 @@ var (
 
 	// _icmpHandler holds the custom ICMP handler for the engine.
 	_icmpHandler adapter.NetworkHandler
+
+	// _deviceErrorHandler holds the custom device error handler for the engine.
+	_deviceErrorHandler func(error)
+
+	// _stopped reports whether the engine has been stopped, so that read errors
+	// caused by closing the device are not reported as failures.
+	_stopped atomic.Bool
 )
 
 // Insert loads *Key to the default engine.
@@ -56,6 +64,20 @@ func SetICMPHandler(h adapter.NetworkHandler) {
 	_engineMu.Unlock()
 }
 
+// SetDeviceErrorHandler sets the custom handler called when the device's read
+// loop terminates because of an I/O error, e.g. the device was removed. Like
+// SetICMPHandler, it applies to every Start after the call; passing nil clears
+// it.
+//
+// The handler runs on its own goroutine, at most once per Start, and errors
+// caused by Stop are not reported. Running it off the reading goroutine lets a
+// handler call Stop safely.
+func SetDeviceErrorHandler(h func(error)) {
+	_engineMu.Lock()
+	_deviceErrorHandler = h
+	_engineMu.Unlock()
+}
+
 // Start starts the default engine up.
 func Start() error {
 	_engineMu.Lock()
@@ -64,6 +86,9 @@ func Start() error {
 	if _defaultKey == nil {
 		return errors.New("empty key")
 	}
+
+	// A device error is only meaningful while the engine is running.
+	_stopped.Store(false)
 
 	for _, f := range []func(*Key) error{
 		general,
@@ -88,6 +113,14 @@ func StartOrFatal() {
 // Stop shuts the default engine down.
 func Stop() error {
 	_engineMu.Lock()
+	// Detach the handler before closing: the read loop may outlive Stop, so the
+	// error caused by our own close must not be reported, even if a new Start
+	// follows.
+	_stopped.Store(true)
+	if s, ok := _defaultDevice.(device.ErrorHandlerSetter); ok {
+		s.SetErrorHandler(nil)
+	}
+
 	if _defaultDevice != nil {
 		_defaultDevice.Close()
 	}
@@ -105,6 +138,27 @@ func StopOrFatal() {
 	if err := Stop(); err != nil {
 		log.Fatalf("[ENGINE] failed to stop: %v", err)
 	}
+}
+
+// watchDeviceErrors reports device I/O failures to handler.
+//
+// It must run before the endpoint is attached (core.CreateStack), otherwise a
+// failure during the first read is missed.
+func watchDeviceErrors(name string, d device.Device, handler func(error)) {
+	setter, ok := d.(device.ErrorHandlerSetter)
+	if !ok {
+		return
+	}
+
+	setter.SetErrorHandler(func(err error) {
+		if _stopped.Load() {
+			return
+		}
+		log.Errorf("[DEVICE] %s: %v", name, err)
+		if handler != nil {
+			go handler(err)
+		}
+	})
 }
 
 func execCommand(cmd string) error {
@@ -219,6 +273,7 @@ func netstack(k *Key) (err error) {
 	if _defaultDevice, err = parseDevice(k.Device, uint32(k.MTU)); err != nil {
 		return err
 	}
+	watchDeviceErrors(k.Device, _defaultDevice, _deviceErrorHandler)
 
 	var opts []option.Option
 	if k.TCPModerateReceiveBuffer {

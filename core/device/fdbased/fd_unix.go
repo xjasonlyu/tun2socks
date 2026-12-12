@@ -7,7 +7,9 @@ import (
 	"os"
 	"strconv"
 
+	"go.uber.org/atomic"
 	"golang.org/x/sys/unix"
+	"gvisor.dev/gvisor/pkg/tcpip"
 	"gvisor.dev/gvisor/pkg/tcpip/stack"
 
 	"github.com/xjasonlyu/tun2socks/v2/core/device"
@@ -22,6 +24,10 @@ type FD struct {
 	file   *os.File // non-nil on darwin/bsd (iobased path); nil on linux
 	mtu    uint32
 	closed bool
+
+	// handler is used by the Linux termination callback; on darwin/bsd the
+	// wrapped iobased endpoint owns it.
+	handler atomic.Pointer[func(error)]
 }
 
 func Open(name string, mtu uint32, offset int) (device.Device, error) {
@@ -43,6 +49,33 @@ func (f *FD) Name() string {
 	return strconv.Itoa(f.fd)
 }
 
+// SetErrorHandler implements device.ErrorHandlerSetter. On darwin/bsd the
+// wrapped iobased endpoint reports the error, so the handler is forwarded
+// there; otherwise the fdbased termination callback uses it.
+func (f *FD) SetErrorHandler(fn func(error)) {
+	if h, ok := f.LinkEndpoint.(device.ErrorHandlerSetter); ok {
+		h.SetErrorHandler(fn)
+		return
+	}
+	if fn == nil {
+		f.handler.Store(nil)
+		return
+	}
+	f.handler.Store(&fn)
+}
+
+// reportClosed implements fdbased.Options.ClosedFunc. A nil error means the
+// loop stopped without an error. %s is deliberate: tcpip.Error is a
+// fmt.Stringer, not a Go error, so it cannot be wrapped.
+func (f *FD) reportClosed(e tcpip.Error) {
+	if e == nil {
+		return
+	}
+	if fn := f.handler.Load(); fn != nil {
+		(*fn)(fmt.Errorf("read: %s", e))
+	}
+}
+
 func (f *FD) Close() {
 	if !f.closed {
 		defer f.LinkEndpoint.Close()
@@ -61,4 +94,7 @@ func (f *FD) Close() {
 	}
 }
 
-var _ device.Device = (*FD)(nil)
+var (
+	_ device.Device             = (*FD)(nil)
+	_ device.ErrorHandlerSetter = (*FD)(nil)
+)
