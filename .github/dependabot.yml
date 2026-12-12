@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: "weekly"
     commit-message:
-      prefix: "CI(deps)"
+      prefix: "CI"
     labels:
       - "dependencies"
       - "actions"
@@ -19,7 +19,7 @@ updates:
     schedule:
       interval: "weekly"
     commit-message:
-      prefix: "Chore(deps)"
+      prefix: "Chore"
     groups:
       go-modules:
         patterns:
@@ -30,4 +30,4 @@ updates:
     schedule:
       interval: "weekly"
     commit-message:
-      prefix: "Docs(deps)"
+      prefix: "Docs"
