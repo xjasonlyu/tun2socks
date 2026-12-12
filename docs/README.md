@@ -6,7 +6,7 @@ Pages live under [`content/`](content). Changes merged to `main` are built and d
 
 ## Version Compatibility
 
-This documentation is focused **exclusively** on the most recent release of tun2socks. No effort is made to document older versions.
+This documentation is focused **exclusively** on the most recent release. No effort is made to document older versions.
 
 ## Running locally
 
