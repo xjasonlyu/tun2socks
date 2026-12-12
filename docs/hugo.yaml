@@ -1,0 +1,79 @@
+baseURL: https://xjasonlyu.github.io/tun2socks/
+locale: en-us
+title: tun2socks
+enableRobotsTXT: true
+enableGitInfo: true
+
+module:
+  imports:
+    - path: github.com/imfing/hextra
+  mounts:
+    - source: content
+      target: content
+    - source: layouts
+      target: layouts
+    - source: i18n
+      target: i18n
+    # Images kept at the root of docs/ so existing links to them keep working.
+    - source: logo.png
+      target: static/images/logo.png
+    - source: icon.png
+      target: static/images/icon.png
+    - source: benchmark.png
+      target: static/images/benchmark.png
+
+markup:
+  # allow raw html
+  goldmark:
+    renderer:
+      unsafe: true
+
+  # enable hextra syntax highlight
+  highlight:
+    noClasses: false
+
+menu:
+  main:
+    - name: Docs
+      pageRef: /docs
+      weight: 1
+    - name: 📦 Releases ↗
+      url: "https://github.com/xjasonlyu/tun2socks/releases"
+      weight: 2
+    - name: 💖 Sponsor ↗
+      url: "https://github.com/sponsors/xjasonlyu"
+      weight: 3
+    - name: Search
+      weight: 4
+      params:
+        type: search
+    - name: GitHub
+      weight: 5
+      url: "https://github.com/xjasonlyu/tun2socks"
+      params:
+        icon: github
+
+params:
+  description: Route all your network traffic through a proxy server, powered by gVisor's TCP/IP stack.
+  theme:
+    default: system
+    displayToggle: true
+  navbar:
+    displayTitle: true
+    displayLogo: true
+    logo:
+      path: images/icon.png
+      width: 28
+  footer:
+    displayCopyright: true
+    displayPoweredBy: false
+  displayUpdatedDate: true
+  search:
+    enable: true
+    type: flexsearch
+    flexsearch:
+      # index page by: content | summary | heading | title
+      index: content
+  editURL:
+    enable: true
+    base: "https://github.com/xjasonlyu/tun2socks/edit/main/docs/content"

@@ -24,3 +24,10 @@ updates:
       go-modules:
         patterns:
           - "*"
+
+  - package-ecosystem: "gomod"
+    directory: "/docs"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "Chore(docs)"
