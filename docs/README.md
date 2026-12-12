@@ -2,7 +2,7 @@
 
 Source of the tun2socks documentation website, built with [Hugo](https://gohugo.io/) and the [Hextra](https://github.com/imfing/hextra) theme.
 
-Pages live under [`content/`](content). Changes merged to `main` are built and deployed to GitHub Pages by the [Docs workflow](../.github/workflows/docs.yml).
+Pages live under `content/`. Changes merged to `main` are built and deployed to GitHub Pages by the [Docs workflow](../.github/workflows/docs.yml).
 
 ## Version Compatibility
 
