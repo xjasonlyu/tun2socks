@@ -61,13 +61,12 @@ layout: hextra-home
     title="Full IPv6 Compatibility"
     icon="globe"
     subtitle="Natively supports IPv6, and tunnels IPv4 over IPv6 and vice versa."
-    link="docs/networking/interfaces-and-routes"
   >}}
   {{< hextra/feature-card
     title="User-Space Networking"
     icon="lightning-bolt"
     subtitle="Leverages the gVisor network stack for enhanced performance and flexibility."
-    link="docs/usage/memory-optimization"
+    link="docs/benchmarks"
   >}}
 {{< /hextra/feature-grid >}}
 
