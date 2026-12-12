@@ -23,15 +23,15 @@
 ![benchmark](docs/benchmark.png)
 
 For all scenarios of usage, tun2socks performs best.
-See [benchmarks](https://github.com/xjasonlyu/tun2socks/wiki/Benchmarks) for more details.
+See [benchmarks](https://xjasonlyu.github.io/tun2socks/docs/benchmarks/) for more details.
 
 ## Documentation
 
-- [Install from Source](https://github.com/xjasonlyu/tun2socks/wiki/Install-from-Source)
-- [Quickstart Examples](https://github.com/xjasonlyu/tun2socks/wiki/Examples)
-- [Memory Optimization](https://github.com/xjasonlyu/tun2socks/wiki/Memory-Optimization)
+- [Install from Source](https://xjasonlyu.github.io/tun2socks/docs/getting-started/install/#install-from-source)
+- [Quickstart Examples](https://xjasonlyu.github.io/tun2socks/docs/getting-started/examples/)
+- [Memory Optimization](https://xjasonlyu.github.io/tun2socks/docs/usage/memory-optimization/)
 
-Full documentation and technical guides can be found at [Wiki](https://github.com/xjasonlyu/tun2socks/wiki).
+Full documentation and technical guides can be found at the [documentation site](https://xjasonlyu.github.io/tun2socks/).
 
 ## Community
 
