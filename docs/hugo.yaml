@@ -64,8 +64,6 @@ params:
     logo:
       path: images/icon.png
       width: 28
-  page:
-    width: wide
   footer:
     displayCopyright: true
     displayPoweredBy: false
