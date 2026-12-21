@@ -1,0 +1,36 @@
+[changelog]
+body = """
+## What's Changed
+{% if not commits %}
+No user-facing changes.
+{% endif %}
+{%- for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {{ commit.message | upper_first }}
+{%- endfor %}
+{% endfor %}
+{%- set new_contributors = github.contributors | filter(attribute="is_first_time", value=true) %}
+{%- if new_contributors | length > 0 %}
+## New Contributors
+{% for contributor in new_contributors %}
+- @{{ contributor.username }} made their first contribution in #{{ contributor.pr_number }}
+{%- endfor %}
+{% endif %}
+{%- if previous.version %}
+**Full Changelog**: https://github.com/{{ remote.github.owner }}/{{ remote.github.repo }}/compare/{{ previous.version }}...{{ version }}
+{% endif %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+commit_parsers = [
+  { field = "breaking", pattern = "true", group = "<!-- 0 -->Breaking Changes" },
+  { message = "(?i)^feat", group = "<!-- 1 -->Features" },
+  { message = "(?i)^fix", group = "<!-- 2 -->Bug Fixes" },
+  { message = "(?i)^perf", group = "<!-- 3 -->Performance" },
+  { message = "(?i)^refactor", group = "<!-- 4 -->Refactor" },
+  { message = ".*", skip = true },
+]

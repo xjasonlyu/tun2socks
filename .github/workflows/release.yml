@@ -1,23 +1,84 @@
-name: Publish Go Releases
+name: Release
 
 on:
   push:
     tags:
-      - '*'
+      - "*"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Release
+  version:
     runs-on: ubuntu-latest
+    outputs:
+      prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
-      - name: Checkout code
+      - name: Check out code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Install semver
+        run: npm install --no-save semver
+
+      - name: Check version
+        id: version
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const semver = require('semver');
+            const tag = context.ref.replace(/^refs\/tags\//, '');
+            const { sha } = context;
+            const git = async (...args) => (await exec.getExecOutput('git', args, { silent: true })).stdout.trim();
+            const isAncestor = async (a, b) =>
+              (await exec.exec('git', ['merge-base', '--is-ancestor', a, b], { ignoreReturnCode: true, silent: true }))
+              === 0;
+
+            if (!tag.startsWith('v') || !semver.valid(tag)) {
+              return core.setFailed(`${tag} is not a vX.Y.Z tag`);
+            }
+            if (!(await isAncestor(sha, 'origin/main'))) {
+              return core.setFailed(`${tag} is not on main`);
+            }
+
+            const tags = (await git('tag', '--list', 'v*')).split('\n').filter((t) => t !== tag && semver.valid(t));
+            const latest = semver.maxSatisfying(tags, '*', { includePrerelease: true });
+            if (latest && !semver.gt(tag, latest)) {
+              return core.setFailed(`${tag} is not newer than ${latest}`);
+            }
+            if (latest && !(await isAncestor(latest, sha))) {
+              return core.setFailed(`${tag} does not come after ${latest}`);
+            }
+            const log = await git('log', '--reverse', '--format=%s', latest ? `${latest}..${sha}` : sha);
+            if (!log) {
+              return core.setFailed(`${tag} has no new commits after ${latest}`);
+            }
+
+            core.setOutput('prerelease', semver.prerelease(tag) !== null);
+            await core.summary
+              .addTable([
+                ['Version', `${latest ?? 'none'} → ${tag}`],
+                ['Commit', sha],
+              ])
+              .addHeading('Changes', 3)
+              .addList(log.split('\n'))
+              .write();
+
+  release:
+    needs: version
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -28,25 +89,29 @@ jobs:
           check-latest: true
           go-version: stable
 
-      - name: Set prerelease flag
-        if: startsWith(github.ref, 'refs/tags/')
-        id: pre
-        run: |
-          TAG="$GITHUB_REF_NAME"
-          if [[ "$TAG" =~ -(beta|alpha|rc) ]]; then
-            echo "is_prerelease=true" >> $GITHUB_OUTPUT
-          else
-            echo "is_prerelease=false" >> $GITHUB_OUTPUT
-          fi
-
       - name: Build
-        if: startsWith(github.ref, 'refs/tags/')
-        run: make -j releases
+        run: make -j"$(nproc)" releases BUILD_VERSION="${TAG}"
 
-      - name: Upload Releases
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Generate release notes
+        id: notes
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
+          args: --current
+        env:
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Upload release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          body_path: ${{ steps.notes.outputs.changelog }}
+          prerelease: ${{ needs.version.outputs.prerelease }}
           files: build/*
-          draft: true
-          prerelease: ${{ steps.pre.outputs.is_prerelease }}
+
+  docker:
+    needs: release
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    secrets: inherit
