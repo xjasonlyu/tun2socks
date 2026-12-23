@@ -71,7 +71,7 @@ func (d *Dialer) applySockOpts(network string, address string, c syscall.RawConn
 	}
 	// Skip non-global-unicast IPs (e.g. loopback, link-local).
 	if host, _, err := net.SplitHostPort(address); err == nil {
-		if ip, err := netip.ParseAddr(host); err == nil && !ip.Unmap().WithZone("").IsGlobalUnicast() {
+		if ip, err := netip.ParseAddr(host); err == nil && !ip.IsGlobalUnicast() {
 			return nil
 		}
 	}
