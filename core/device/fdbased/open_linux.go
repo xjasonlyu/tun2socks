@@ -16,6 +16,8 @@ func open(fd int, mtu uint32, offset int) (device.Device, error) {
 		MTU: mtu,
 		// TUN only, ignore ethernet header.
 		EthernetHeader: false,
+		// Report the read loop termination; the handler may be registered later.
+		ClosedFunc: f.reportClosed,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create endpoint: %w", err)

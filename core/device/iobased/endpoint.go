@@ -5,15 +5,19 @@ package iobased
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"sync"
 	"syscall"
 
+	"go.uber.org/atomic"
 	"gvisor.dev/gvisor/pkg/buffer"
 	"gvisor.dev/gvisor/pkg/tcpip"
 	"gvisor.dev/gvisor/pkg/tcpip/header"
 	"gvisor.dev/gvisor/pkg/tcpip/link/channel"
 	"gvisor.dev/gvisor/pkg/tcpip/stack"
+
+	"github.com/xjasonlyu/tun2socks/v2/core/device"
 )
 
 const (
@@ -40,6 +44,9 @@ type Endpoint struct {
 
 	// wg keeps track of running goroutines.
 	wg sync.WaitGroup
+
+	// handler reports the read loop termination; see device.ErrorHandlerSetter.
+	handler atomic.Pointer[func(error)]
 }
 
 // New returns stack.LinkEndpoint(.*Endpoint) and error.
@@ -86,6 +93,17 @@ func (e *Endpoint) Wait() {
 	e.wg.Wait()
 }
 
+// SetErrorHandler implements device.ErrorHandlerSetter.
+func (e *Endpoint) SetErrorHandler(fn func(error)) {
+	if fn == nil {
+		e.handler.Store(nil)
+		return
+	}
+	e.handler.Store(&fn)
+}
+
+var _ device.ErrorHandlerSetter = (*Endpoint)(nil)
+
 // dispatchLoop dispatches packets to upper layer.
 func (e *Endpoint) dispatchLoop(cancel context.CancelFunc) {
 	// Call cancel() to ensure (*Endpoint).outboundLoop(context.Context) exits
@@ -99,6 +117,9 @@ func (e *Endpoint) dispatchLoop(cancel context.CancelFunc) {
 
 		n, err := e.rw.Read(data)
 		if err != nil {
+			if fn := e.handler.Load(); fn != nil {
+				(*fn)(fmt.Errorf("read: %w", err))
+			}
 			break
 		}
 
