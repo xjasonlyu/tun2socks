@@ -8,6 +8,7 @@ import (
 	"go.uber.org/atomic"
 	"golang.org/x/sys/unix"
 	"gvisor.dev/gvisor/pkg/rawfile"
+	"gvisor.dev/gvisor/pkg/tcpip"
 	"gvisor.dev/gvisor/pkg/tcpip/link/fdbased"
 	"gvisor.dev/gvisor/pkg/tcpip/link/tun"
 	"gvisor.dev/gvisor/pkg/tcpip/stack"
@@ -24,6 +25,9 @@ type TUN struct {
 
 	// closed makes Close idempotent.
 	closed atomic.Bool
+
+	// handler reports the read loop termination; see device.ErrorHandlerSetter.
+	handler atomic.Pointer[func(error)]
 }
 
 func Open(name string, mtu uint32) (device.Device, error) {
@@ -67,6 +71,8 @@ func Open(name string, mtu uint32) (device.Device, error) {
 		//
 		// Fixed: https://github.com/google/gvisor/commit/f33d034fecd7723a1e560ccc62aeeba328454fd0
 		MaxSyscallHeaderBytes: 0x00,
+		// Report the read loop termination; the handler may be registered later.
+		ClosedFunc: t.reportClosed,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("create endpoint: %w", err)
@@ -86,6 +92,27 @@ func (t *TUN) Close() {
 	}
 	defer t.LinkEndpoint.Close()
 	_ = unix.Close(t.fd)
+}
+
+// SetErrorHandler implements device.ErrorHandlerSetter.
+func (t *TUN) SetErrorHandler(fn func(error)) {
+	if fn == nil {
+		t.handler.Store(nil)
+		return
+	}
+	t.handler.Store(&fn)
+}
+
+// reportClosed implements fdbased.Options.ClosedFunc. A nil error means the
+// loop stopped without an error. %s is deliberate: tcpip.Error is a
+// fmt.Stringer, not a Go error, so it cannot be wrapped.
+func (t *TUN) reportClosed(e tcpip.Error) {
+	if e == nil {
+		return
+	}
+	if fn := t.handler.Load(); fn != nil {
+		(*fn)(fmt.Errorf("read: %s", e))
+	}
 }
 
 func setMTU(name string, n uint32) error {
