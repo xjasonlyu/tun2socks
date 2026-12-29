@@ -2,6 +2,8 @@ package engine
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -13,10 +15,17 @@ import (
 // fakeDevice records the handler the engine registers on the device.
 type fakeDevice struct {
 	device.Device
-	fire func(error)
+	fire    func(error)
+	onClose func()
 }
 
 func (f *fakeDevice) SetErrorHandler(fn func(error)) { f.fire = fn }
+
+func (f *fakeDevice) Close() {
+	if f.onClose != nil {
+		f.onClose()
+	}
+}
 
 // plainDevice does not implement device.ErrorHandlerSetter.
 type plainDevice struct{ device.Device }
@@ -71,4 +80,36 @@ func TestWatchDeviceErrorsWithoutHandler(t *testing.T) {
 
 func TestWatchDeviceErrorsSkipsUnsupportedDevice(t *testing.T) {
 	require.NotPanics(t, func() { watchDeviceErrors("plain", plainDevice{}, nil) })
+}
+
+func TestStopRunsPostDownAfterClose(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "post-down")
+	previousKey, previousDevice := _defaultKey, _defaultDevice
+	t.Cleanup(func() {
+		_defaultKey = previousKey
+		_defaultDevice = previousDevice
+	})
+
+	closed := false
+	_defaultKey = &Key{TUNPostDown: "touch " + marker}
+	_defaultDevice = &fakeDevice{onClose: func() {
+		closed = true
+		_, err := os.Stat(marker)
+		require.True(t, os.IsNotExist(err), "post-down ran before the device closed")
+	}}
+
+	require.NoError(t, Stop())
+	require.True(t, closed)
+	_, err := os.Stat(marker)
+	require.NoError(t, err)
+}
+
+func TestStopLogsPostDownFailure(t *testing.T) {
+	previousKey := _defaultKey
+	t.Cleanup(func() { _defaultKey = previousKey })
+
+	_defaultKey = &Key{TUNPostDown: "false"}
+	_defaultDevice = nil
+
+	require.NoError(t, Stop())
 }

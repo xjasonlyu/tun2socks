@@ -16,5 +16,6 @@ type Key struct {
 	MulticastGroups          []string      `yaml:"multicast-groups"`
 	TUNPreUp                 string        `yaml:"tun-pre-up"`
 	TUNPostUp                string        `yaml:"tun-post-up"`
+	TUNPostDown              string        `yaml:"tun-post-down"`
 	UDPTimeout               time.Duration `yaml:"udp-timeout"`
 }

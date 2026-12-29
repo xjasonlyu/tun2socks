@@ -38,6 +38,7 @@ func init() {
 	flag.StringSliceVar(&key.MulticastGroups, "multicast-groups", nil, "Set multicast groups, separated by commas")
 	flag.StringVar(&key.TUNPreUp, "tun-pre-up", "", "Execute a command before TUN device setup")
 	flag.StringVar(&key.TUNPostUp, "tun-post-up", "", "Execute a command after TUN device setup")
+	flag.StringVar(&key.TUNPostDown, "tun-post-down", "", "Execute a command after TUN device teardown")
 	flag.BoolVarP(&versionFlag, "version", "v", false, "Show version and then quit")
 	flag.Parse()
 }

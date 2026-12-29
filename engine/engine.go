@@ -128,7 +128,21 @@ func Stop() error {
 		_defaultStack.Close()
 		_defaultStack.Wait()
 	}
+	postDown := ""
+	if _defaultKey != nil {
+		postDown = _defaultKey.TUNPostDown
+	}
 	_engineMu.Unlock()
+
+	// Run after the device is gone, so a command that restores routes sees the
+	// interface down. A failure is logged and does not fail the shutdown, same
+	// as the post-up command.
+	if postDown != "" {
+		log.Infof("[TUN] post-down command: `%s`", postDown)
+		if err := execCommand(postDown); err != nil {
+			log.Errorf("[TUN] failed to post-down: %s: %v", postDown, err)
+		}
+	}
 	return nil
 }
 

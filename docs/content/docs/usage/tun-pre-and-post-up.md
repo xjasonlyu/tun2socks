@@ -1,12 +1,13 @@
 ---
-title: TUN Pre- and Post-Up
+title: TUN Pre- and Post-Up and Post-Down
 weight: 4
 ---
 
-Use `--tun-pre-up` and `--tun-post-up` to run a command around the TUN device setup:
+Use `--tun-pre-up`, `--tun-post-up` and `--tun-post-down` to run a command around the TUN device setup:
 
 - **`--tun-pre-up`**: runs before the TUN device is created.
 - **`--tun-post-up`**: runs after the TUN device has been created, e.g. to assign addresses and add routes. It only runs if tun2socks started successfully.
+- **`--tun-post-down`**: runs after the device is torn down, e.g. to remove the routes added by `--tun-post-up`. A failure is logged and does not fail the shutdown.
 
 ```sh
 tun2socks --device tun0 --proxy socks5://host:port --tun-post-up "./setup-routes.sh"

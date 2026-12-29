@@ -26,6 +26,7 @@ tun2socks --device <device> --proxy <proxy> [options]
 | `--multicast-groups` | Multicast groups to join, separated by commas. |
 | `--tun-pre-up` | Command to run before the device is set up. See [TUN Pre- and Post-Up]({{< relref "tun-pre-and-post-up" >}}). |
 | `--tun-post-up` | Command to run after the device is set up. |
+| `--tun-post-down` | Command to run after the device is torn down. |
 | `--restapi` | Listen address of the [REST API]({{< relref "rest-api" >}}), e.g. `:8080`. |
 | `--loglevel` | Log level: `debug`, `info` (default), `warn`, `error` or `silent`. |
 | `-v`, `--version` | Print the version and exit. |
